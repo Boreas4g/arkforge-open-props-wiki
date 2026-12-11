@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>我推的明日方舟干员</title>
+    <link rel="stylesheet" href="./styles.css?v=20260506d" />
+  </head>
+  <body class="oshi-page">
+    <div class="oshi-shell">
+      <header class="oshi-hero">
+        <div class="oshi-hero-copy">
+          <p class="oshi-kicker">Arknights Operator Picks</p>
+          <h1>我推的明日方舟干员</h1>
+          <p class="oshi-maker">制作人：Boreas天翼</p>
+          <label class="oshi-id-field" for="generator-id-input">
+            <span>生成人 ID</span>
+            <input id="generator-id-input" type="text" placeholder="请输入你的ID" autocomplete="off" maxlength="32" />
+          </label>
+        </div>
+        <div class="oshi-hero-stats" aria-label="已选统计">
+          <span><strong id="total-picked">0</strong> 位已选</span>
+          <span id="visible-count">0 位可见</span>
+        </div>
+      </header>
+
+      <main class="oshi-workspace">
+        <section class="oshi-picker-panel" aria-label="干员选择">
+          <div class="oshi-toolbar">
+            <div class="oshi-field">
+              <span class="oshi-field-label">推度</span>
+              <div class="oshi-tier-switch" id="tier-switch"></div>
+            </div>
+
+            <div class="oshi-filter-row">
+              <div class="oshi-field">
+                <span class="oshi-field-label">星级</span>
+                <div class="oshi-pill-row" id="rarity-filters"></div>
+              </div>
+              <div class="oshi-field oshi-field-wide">
+                <span class="oshi-field-label">职业</span>
+                <div class="oshi-pill-row" id="profession-filters"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="oshi-catalog-head">
+            <h2>干员</h2>
+            <p id="catalog-summary"></p>
+          </div>
+          <div class="oshi-operator-grid" id="operator-grid"></div>
+        </section>
+
+        <aside class="oshi-result-panel" aria-label="生成结果">
+          <div class="oshi-result-head">
+            <div>
+              <p class="oshi-section-label">表格</p>
+              <h2>已选干员</h2>
+            </div>
+            <button class="oshi-secondary-button" id="clear-selection" type="button">清空</button>
+          </div>
+
+          <div class="oshi-table-wrap" id="selection-table"></div>
+
+          <div class="oshi-action-row">
+            <button class="oshi-primary-button" id="generate-image" type="button">生成图片</button>
+            <a class="oshi-secondary-button is-disabled" id="download-image" href="#" download="我推的明日方舟干员.png">下载图片</a>
+          </div>
+
+          <div class="oshi-output" id="image-output" hidden>
+            <img id="generated-preview" alt="我推的明日方舟干员图片预览" />
+          </div>
+          <p class="oshi-status" id="status-text" aria-live="polite"></p>
+        </aside>
+      </main>
+    </div>
+
+    <div class="oshi-image-modal" id="image-modal" hidden>
+      <button class="oshi-image-backdrop" id="image-modal-backdrop" type="button" aria-label="关闭图片预览"></button>
+      <div class="oshi-image-dialog" role="dialog" aria-modal="true" aria-label="生成图片预览">
+        <button class="oshi-image-close" id="image-modal-close" type="button">关闭</button>
+        <img id="image-modal-preview" alt="我推的明日方舟干员大图预览" />
+      </div>
+    </div>
+
+    <script src="./app.js?v=20261211"></script>
+  </body>
+</html>

@@ -509,7 +509,7 @@ input:focus, textarea:focus { border-color: var(--signal); outline: 0; }
   .topbar { min-height: 58px; padding: 6px 14px; }
   .system-status { display: none; }
   .top-actions { margin-left: auto; gap: 8px; }
-  .top-actions > a:not(.inbox-link) { display: none; }
+  .top-actions > a:not(.inbox-link):not(.oshi-link) { display: none; }
   .user-name small { display: none; }
   .page-pad { padding: 24px 16px 38px; }
   .archive-intro { gap: 22px; padding-bottom: 24px; }
@@ -765,3 +765,15 @@ input:focus, textarea:focus { border-color: var(--signal); outline: 0; }
 .inbox-ticket-work { padding: 20px; }
 .inbox-ticket-work > .ticket-thread { padding: 0; background: transparent; border: 0; }
 .inbox-ticket-work > .ticket-reply-form { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+.top-actions > .oshi-link { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; gap: 7px; padding: 0 12px; color: var(--signal); background: oklch(0.875 0.166 99 / .045); border: 1px solid var(--signal-dark); font-size: 11px; font-weight: 650; white-space: nowrap; }
+.top-actions > .oshi-link:hover { color: var(--ink-0); background: var(--signal); border-color: var(--signal); }
+.oshi-link-compact { display: none; }
+
+@media (max-width: 720px) {
+  .top-actions > .oshi-link { gap: 5px; padding: 0 9px; font-size: 10px; }
+  .oshi-link-full { display: none; }
+  .oshi-link-compact { display: inline; }
+  .top-actions > .oshi-link svg:last-child { display: none; }
+  .user-name > span { max-width: 64px; }
+}

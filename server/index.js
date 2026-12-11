@@ -17,7 +17,7 @@ app.use(helmet({
   crossOriginOpenerPolicy: false,
   strictTransportSecurity: false,
   originAgentCluster: false,
-  contentSecurityPolicy: { directives: { upgradeInsecureRequests: null, imgSrc: ["'self'", 'data:', 'https:'] } },
+  contentSecurityPolicy: { directives: { upgradeInsecureRequests: null, imgSrc: ["'self'", 'data:', 'blob:', 'https:'] } },
 }))
 app.use(express.json({ limit: '4mb' }))
 app.use('/api/auth/code', rateLimit({ windowMs: 60_000, limit: 8, standardHeaders: 'draft-8', legacyHeaders: false }))

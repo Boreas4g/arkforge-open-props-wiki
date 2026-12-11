@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { Bell, Boxes, Users, HeartHandshake, Images, LayoutDashboard, LogOut, LogIn, Shapes } from 'lucide-react'
+import { ArrowUpRight, Bell, Boxes, Users, HeartHandshake, Images, LayoutDashboard, LogOut, LogIn, Shapes, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import Logo from './Logo'
 import AuthDialog from './AuthDialog'
@@ -55,6 +55,7 @@ export default function Layout() {
           <div className="mobile-logo"><Logo compact /></div>
           <div className="system-status"><i /> BABELHUB SYSTEM <span>/</span> 数据已同步</div>
           <div className="top-actions">
+            <a className="oshi-link" href="/oshi/" target="_blank" rel="noreferrer" title="在新窗口打开我推的明日方舟干员"><Sparkles size={16} /><span className="oshi-link-full">我推的明日方舟干员</span><span className="oshi-link-compact">我推的干员</span><ArrowUpRight size={13} /></a>
             <NavLink to="/inbox" className={({ isActive }) => `inbox-link ${isActive ? 'active' : ''}`} aria-label={`站内信，${unreadCount} 条未读`}><Bell size={19} />{unreadCount > 0 && <span>{unreadCount > 99 ? '99+' : unreadCount}</span>}</NavLink>
             {user ? (
               <div className="user-chip">
