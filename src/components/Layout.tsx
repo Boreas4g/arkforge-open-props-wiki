@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { Boxes, Users, HeartHandshake, LayoutDashboard, LogOut, LogIn, Shapes } from 'lucide-react'
+import { Bell, Boxes, Users, HeartHandshake, Images, LayoutDashboard, LogOut, LogIn, Shapes } from 'lucide-react'
 import { toast } from 'sonner'
 import Logo from './Logo'
 import AuthDialog from './AuthDialog'
@@ -12,17 +12,21 @@ const navItems = [
   { to: '/derivatives', label: '衍生品', en: 'DERIVATIVES', icon: Shapes },
   { to: '/creators', label: '创作者', en: 'MAKERS', icon: Users },
   { to: '/wishes', label: '许愿清单', en: 'WISHES', icon: HeartHandshake },
+  { to: '/photos', label: '返图专区', en: 'COMMUNITY', icon: Images },
   { to: '/studio', label: '工作台', en: 'WORKSPACE', icon: LayoutDashboard },
 ]
 
 export default function Layout() {
-  const { data, user, setUser, setAuthOpen } = useApp()
+  const { data, user, setUser, setAuthOpen, unreadCount, refresh } = useApp()
   const navigate = useNavigate()
   const logout = async () => {
-    await logoutRequest()
-    setUser(null)
-    toast.success('已安全退出')
-    navigate('/')
+    try {
+      await logoutRequest()
+      setUser(null)
+      await refresh()
+      toast.success('已安全退出')
+      navigate('/')
+    } catch (err) { toast.error(err instanceof Error ? err.message : '退出登录失败，请重试') }
   }
   return (
     <div className="app-shell">
@@ -51,9 +55,10 @@ export default function Layout() {
           <div className="mobile-logo"><Logo compact /></div>
           <div className="system-status"><i /> BABELHUB SYSTEM <span>/</span> 数据已同步</div>
           <div className="top-actions">
+            <NavLink to="/inbox" className={({ isActive }) => `inbox-link ${isActive ? 'active' : ''}`} aria-label={`站内信，${unreadCount} 条未读`}><Bell size={19} />{unreadCount > 0 && <span>{unreadCount > 99 ? '99+' : unreadCount}</span>}</NavLink>
             {user ? (
               <div className="user-chip">
-                <button className="user-name" onClick={() => user.role === 'user' ? toast.info(`欢迎，${user.displayName}`) : navigate('/studio')}>{user.displayName}<small>{user.activeRole === 'admin' ? '管理员' : user.activeRole === 'creator' ? '创作者' : '博士'}</small></button>
+                <button className="user-name" onClick={() => user.role === 'user' ? toast.info(`欢迎，${user.displayName}`) : navigate('/studio')}><span>{user.displayName}</span><small>{user.activeRole === 'admin' ? '管理员' : user.activeRole === 'creator' ? '创作者' : '博士'}</small></button>
                 <button className="icon-button" onClick={logout} aria-label="退出登录"><LogOut size={17} /></button>
               </div>
             ) : <button className="login-button" onClick={() => setAuthOpen(true)}><LogIn size={16} /> 登录 / 注册</button>}

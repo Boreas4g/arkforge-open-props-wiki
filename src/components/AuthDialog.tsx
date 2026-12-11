@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Mail, Smartphone, ArrowRight, ShieldCheck, Hammer } from 'lucide-react'
+import { Mail, Smartphone, ArrowRight } from 'lucide-react'
 import { toast } from 'sonner'
 import Modal from './Modal'
 import { loginRequest, useApp } from '@/context/AppContext'
@@ -58,15 +58,6 @@ export default function AuthDialog() {
     finally { setPending(false) }
   }
 
-  const demo = async (role: 'admin' | 'creator') => {
-    setPending(true)
-    setError('')
-    try {
-      finish(await loginRequest({ identifier: role === 'admin' ? 'admin@arkforge.cn' : 'maker@arkforge.cn', password: 'Arkforge2026!', mode: 'password' }))
-    } catch (err) { setError(err instanceof Error ? err.message : '演示账号登录失败') }
-    finally { setPending(false) }
-  }
-
   return (
     <Modal open={authOpen} onClose={() => setAuthOpen(false)} title={mode === 'login' ? '接入博士终端' : '建立你的档案'} description="手机号与邮箱均可作为登录凭证" size="sm">
       <div className="auth-tabs">
@@ -83,13 +74,6 @@ export default function AuthDialog() {
         {error && <div className="form-error" role="alert">{error}</div>}
         <button className="button primary wide" disabled={pending}>{pending ? '正在验证…' : mode === 'login' ? '进入 BabelHub' : '注册并登录'}<ArrowRight size={17} /></button>
       </form>
-      {import.meta.env.DEV && <>
-        <div className="demo-divider"><span>或使用演示身份</span></div>
-        <div className="demo-actions">
-          <button onClick={() => demo('admin')} disabled={pending}><ShieldCheck size={18} /><span>管理员演示<small>完整后台权限</small></span></button>
-          <button onClick={() => demo('creator')} disabled={pending}><Hammer size={18} /><span>创作者演示<small>上传链接与资料</small></span></button>
-        </div>
-      </>}
     </Modal>
   )
 }

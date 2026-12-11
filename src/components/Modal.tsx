@@ -14,7 +14,7 @@ export default function Modal({ open, onClose, title, description, children, siz
     <Dialog.Root open={open} onOpenChange={value => { if (!value) onClose() }}>
       <Dialog.Portal>
         <Dialog.Overlay className="modal-overlay" />
-        <Dialog.Content className={`modal-content modal-${size}`} aria-describedby={description ? undefined : undefined}>
+        <Dialog.Content className={`modal-content modal-${size}`} aria-describedby={undefined}>
           <div className="modal-heading">
             <div>
               <Dialog.Title>{title}</Dialog.Title>

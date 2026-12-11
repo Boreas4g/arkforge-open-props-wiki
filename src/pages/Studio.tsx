@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Plus, Pencil, Trash2, Search, ShieldCheck, Hammer, LayoutDashboard, Box, Users, Shield, UserRound, ExternalLink, Activity, FileClock, ArrowUpRight, LockKeyhole } from 'lucide-react'
+import { Plus, Pencil, Trash2, Search, ShieldCheck, Hammer, LayoutDashboard, Box, Users, Shield, UserRound, ExternalLink, Activity, FileClock, ArrowUpRight, LockKeyhole, Images, MessageSquareText } from 'lucide-react'
 import { toast } from 'sonner'
 import { useApp } from '@/context/AppContext'
 import { api, json } from '@/lib/api'
@@ -8,8 +8,9 @@ import PropEditor from '@/components/PropEditor'
 import ProfileEditor from '@/components/ProfileEditor'
 import AccountCreator from '@/components/AccountCreator'
 import AccountEditor from '@/components/AccountEditor'
+import CommunityStudio from '@/components/CommunityStudio'
 
-type Tab = 'overview' | 'props' | 'creators' | 'admins' | 'profile'
+type Tab = 'overview' | 'props' | 'photos' | 'tickets' | 'creators' | 'admins' | 'profile'
 
 export default function Studio() {
   const { data, user, setUser, setAuthOpen, refresh, openCreator } = useApp()
@@ -72,6 +73,8 @@ export default function Studio() {
   const tabs = [
     { id: 'overview' as Tab, label: '概览', icon: LayoutDashboard },
     { id: 'props' as Tab, label: adminMode ? '道具管理' : '我的道具', icon: Box },
+    ...(adminMode ? [{ id: 'photos' as Tab, label: '返图审核', icon: Images }] : []),
+    { id: 'tickets' as Tab, label: '项目工单', icon: MessageSquareText },
     ...(adminMode ? [{ id: 'creators' as Tab, label: '创作者', icon: Users }, { id: 'admins' as Tab, label: '管理员', icon: Shield }] : []),
     { id: 'profile' as Tab, label: '我的主页', icon: UserRound },
   ]
@@ -105,6 +108,9 @@ export default function Studio() {
             <div className={`data-table prop-admin-table ${adminMode ? 'admin' : 'creator'}`}><div className="data-table-head"><span>道具项目</span><span>干员 / 形态</span>{adminMode && <span>创作者</span>}<span>来源</span><span>更新日期</span><span>操作</span></div>{loading ? <div className="table-empty">正在读取工作台数据…</div> : filteredProps.map(prop => <div className="data-row" key={prop.id}><div className="table-project"><span className={`source-icon ${prop.type}`}>{prop.type === 'makerworld' ? 'MW' : 'BD'}</span><span><strong>{prop.title}</strong><small>{prop.category === 'weapon' ? '武器' : '配饰'} · {prop.description || '暂无项目说明'}</small></span></div><div className="table-operator"><img src={prop.operatorAvatar} alt="" /><span>{prop.operatorName}<small>{prop.skinName}</small></span></div>{adminMode && <span>{prop.creatorName}</span>}<a href={prop.url} target="_blank" rel="noreferrer">{prop.type === 'makerworld' ? 'MakerWorld' : '百度网盘'}<ExternalLink size={12} /></a><time>{prop.updatedAt.slice(0, 10)}</time><div className="row-actions"><button onClick={() => editProp(prop)} aria-label={`编辑${prop.title}`}><Pencil size={15} /></button><button className="danger" onClick={() => remove(prop)} aria-label={`删除${prop.title}`}><Trash2 size={15} /></button></div></div>)}</div>
             {!loading && !filteredProps.length && <div className="table-empty">暂无匹配项目，点击“发布道具”创建第一条链接。</div>}
           </>}
+
+          {tab === 'photos' && adminMode && <CommunityStudio mode="photos" adminMode={adminMode} />}
+          {tab === 'tickets' && <CommunityStudio mode="tickets" adminMode={adminMode} />}
 
           {tab === 'creators' && adminMode && <>
             <div className="studio-toolbar"><div><h2>创作者档案</h2><p>创建账号或编辑任意创作者的公开资料。</p></div><button className="button primary" onClick={() => setAccountMode('creator')}><Plus size={17} /> 创建创作者</button></div>

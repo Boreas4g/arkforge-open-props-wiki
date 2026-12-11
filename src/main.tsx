@@ -11,7 +11,7 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <AppProvider>
         <App />
-        <Toaster position="top-right" closeButton toastOptions={{ className: 'ark-toast' }} />
+        <Toaster position="bottom-right" offset={24} mobileOffset={{ bottom: 80, left: 16, right: 16 }} closeButton toastOptions={{ className: 'ark-toast' }} />
       </AppProvider>
     </BrowserRouter>
   </StrictMode>,

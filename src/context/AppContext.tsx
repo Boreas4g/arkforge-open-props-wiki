@@ -12,6 +12,8 @@ interface AppContextValue {
   selectedOperator: Operator | null
   selectedCreator: Creator | null
   wishedSkinIds: Set<string>
+  unreadCount: number
+  refreshInbox: () => Promise<void>
   setAuthOpen: (open: boolean) => void
   setUser: (user: User | null) => void
   openOperator: (id: string) => void
@@ -32,6 +34,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [authOpen, setAuthOpen] = useState(false)
   const [operatorId, setOperatorId] = useState<string | null>(null)
   const [creatorId, setCreatorId] = useState<number | null>(null)
+  const [unreadCount, setUnreadCount] = useState(0)
+
+  const refreshInbox = useCallback(async () => {
+    try {
+      const result = await api<{ unreadCount: number }>('/notifications')
+      setUnreadCount(result.unreadCount)
+    } catch { setUnreadCount(0) }
+  }, [])
 
   const refresh = useCallback(async () => {
     try {
@@ -49,6 +59,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     refresh()
     api<User | null>('/auth/me').then(setUser).catch(() => setUser(null))
   }, [refresh])
+  useEffect(() => { refreshInbox(); refresh() }, [refreshInbox, refresh, user?.id, user?.activeRole])
 
   const toggleWish = useCallback(async (skinId: string) => {
     if (!data) return
@@ -56,15 +67,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const already = data.wishedSkinIds.includes(skinId)
     const wishedSkinIds = already ? data.wishedSkinIds.filter(id => id !== skinId) : [...data.wishedSkinIds, skinId]
     const delta = already ? -1 : 1
+    const updateOperators = (operators: Operator[]) => operators.map(op => ({
+      ...op,
+      wishCount: op.skins.some(skin => skin.id === skinId && !skin.props.length) ? Math.max(0, op.wishCount + delta) : op.wishCount,
+      skins: op.skins.map(skin => skin.id === skinId ? { ...skin, wishCount: Math.max(0, skin.wishCount + delta) } : skin),
+    }))
     setData({
       ...data,
       wishedSkinIds,
       stats: { ...data.stats, wishes: Math.max(0, data.stats.wishes + delta) },
-      operators: data.operators.map(op => ({
-        ...op,
-        wishCount: op.skins.some(skin => skin.id === skinId && !skin.props.length) ? Math.max(0, op.wishCount + delta) : op.wishCount,
-        skins: op.skins.map(skin => skin.id === skinId ? { ...skin, wishCount: Math.max(0, skin.wishCount + delta) } : skin),
-      })),
+      operators: updateOperators(data.operators),
+      derivatives: updateOperators(data.derivatives),
     })
     try {
       await api(`/wishes/${encodeURIComponent(skinId)}`, { method: 'POST' })
@@ -77,7 +90,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [data])
 
   const value = useMemo<AppContextValue>(() => ({
-    data, user, loading, error, authOpen,
+    data, user, loading, error, authOpen, unreadCount, refreshInbox,
     selectedOperator: data?.operators.find(op => op.id === operatorId) || data?.derivatives.find(op => op.id === operatorId) || null,
     selectedCreator: data?.creators.find(creator => creator.id === creatorId) || null,
     wishedSkinIds: new Set(data?.wishedSkinIds || []),
@@ -87,7 +100,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     openCreator: setCreatorId,
     closeCreator: () => setCreatorId(null),
     refresh, toggleWish,
-  }), [data, user, loading, error, authOpen, operatorId, creatorId, refresh, toggleWish])
+  }), [data, user, loading, error, authOpen, unreadCount, operatorId, creatorId, refresh, toggleWish, refreshInbox])
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }

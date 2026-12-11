@@ -4,6 +4,8 @@ import Home from '@/pages/Home'
 import Creators from '@/pages/Creators'
 import Derivatives from '@/pages/Derivatives'
 import Wishes from '@/pages/Wishes'
+import Inbox from '@/pages/Inbox'
+import Photos from '@/pages/Photos'
 import Studio from '@/pages/Studio'
 
 export default function App() {
@@ -14,6 +16,8 @@ export default function App() {
         <Route path="/derivatives" element={<Derivatives />} />
         <Route path="/creators" element={<Creators />} />
         <Route path="/wishes" element={<Wishes />} />
+        <Route path="/inbox" element={<Inbox />} />
+        <Route path="/photos" element={<Photos />} />
         <Route path="/studio" element={<Studio />} />
         <Route path="*" element={<div className="studio-gate"><div className="section-code">ERROR / 404</div><h1>这条档案路径不存在</h1><p>返回干员图鉴，继续寻找开源道具。</p><Link className="button primary" to="/">返回干员图鉴</Link></div>} />
       </Route>

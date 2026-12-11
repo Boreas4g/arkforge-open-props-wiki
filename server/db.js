@@ -121,9 +121,68 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   detail TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER,
+  visitor_key TEXT NOT NULL,
+  type TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  operator_id TEXT NOT NULL DEFAULT '',
+  ticket_id INTEGER,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  read_at INTEGER,
+  FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS return_photos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  prop_id INTEGER NOT NULL,
+  user_id INTEGER,
+  visitor_key TEXT NOT NULL,
+  image TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  caption TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  reviewed_at TEXT,
+  reviewer_id INTEGER,
+  review_note TEXT NOT NULL DEFAULT '',
+  FOREIGN KEY(prop_id) REFERENCES props(id) ON DELETE CASCADE,
+  FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL,
+  FOREIGN KEY(reviewer_id) REFERENCES users(id) ON DELETE SET NULL
+);
+CREATE TABLE IF NOT EXISTS tickets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  prop_id INTEGER NOT NULL,
+  creator_id INTEGER NOT NULL,
+  user_id INTEGER,
+  visitor_key TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  message TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','replied','closed')),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(prop_id) REFERENCES props(id) ON DELETE CASCADE,
+  FOREIGN KEY(creator_id) REFERENCES creators(id) ON DELETE CASCADE,
+  FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+CREATE TABLE IF NOT EXISTS ticket_replies (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ticket_id INTEGER NOT NULL,
+  author_user_id INTEGER NOT NULL,
+  author_role TEXT NOT NULL,
+  message TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(ticket_id) REFERENCES tickets(id) ON DELETE CASCADE,
+  FOREIGN KEY(author_user_id) REFERENCES users(id) ON DELETE CASCADE
+);
 CREATE INDEX IF NOT EXISTS idx_skins_operator ON skins(operator_id);
 CREATE INDEX IF NOT EXISTS idx_props_skin ON props(skin_id);
 CREATE INDEX IF NOT EXISTS idx_wishes_skin ON wishes(skin_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_owner ON notifications(visitor_key,user_id,read_at);
+CREATE INDEX IF NOT EXISTS idx_photos_status ON return_photos(status,created_at);
+CREATE INDEX IF NOT EXISTS idx_tickets_creator ON tickets(creator_id,status);
+CREATE INDEX IF NOT EXISTS idx_ticket_replies_ticket ON ticket_replies(ticket_id);
 `)
 
 if (!db.pragma('table_info(creators)').some(column => column.name === 'makerworld_url')) {

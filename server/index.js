@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { db, publicUser, hashPassword, verifyPassword, hashToken, createAccountWithCreator } from './db.js'
+import { registerCommunityRoutes, notifySkinOpen } from './community.js'
 
 const app = express()
 const port = Number(process.env.API_PORT || 7101)
@@ -48,7 +49,20 @@ function sessionFor(req) {
   return user ? { ...session, user } : null
 }
 
-function createSession(res, user) {
+function adoptVisitorData(userId, visitorKey) {
+  if (visitorKey.length < 8) return
+  db.transaction(() => {
+    const wishes = db.prepare('SELECT id,skin_id FROM wishes WHERE visitor_key=? AND user_id IS NULL').all(visitorKey)
+    wishes.forEach(wish => {
+      if (db.prepare('SELECT id FROM wishes WHERE skin_id=? AND user_id=?').get(wish.skin_id, userId)) db.prepare('DELETE FROM wishes WHERE id=?').run(wish.id)
+      else db.prepare('UPDATE wishes SET user_id=? WHERE id=?').run(userId, wish.id)
+    })
+    for (const table of ['notifications', 'return_photos', 'tickets']) db.prepare(`UPDATE ${table} SET user_id=? WHERE visitor_key=? AND user_id IS NULL`).run(userId, visitorKey)
+  })()
+}
+
+function createSession(res, user, visitorKey = '') {
+  adoptVisitorData(user.id, visitorKey)
   const token = crypto.randomBytes(32).toString('base64url')
   db.prepare('INSERT INTO sessions(token_hash,user_id,active_role,expires_at) VALUES (?,?,?,?)').run(hashToken(token), user.id, user.role, Date.now() + 7 * 86400_000)
   res.setHeader('Set-Cookie', `arkforge_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800`)
@@ -98,12 +112,12 @@ function creatorDto(row) {
   }
 }
 
-function bootstrapData(visitorKey = '') {
+function bootstrapData(visitorKey = '', userId = null) {
   const operators = db.prepare('SELECT * FROM operators').all()
   const skins = db.prepare('SELECT * FROM skins ORDER BY sort_order').all()
   const props = db.prepare(`SELECT p.*,c.name AS creator_name,c.avatar AS creator_avatar FROM props p JOIN creators c ON c.id=p.creator_id ORDER BY p.updated_at DESC`).all()
   const wishCounts = db.prepare('SELECT skin_id,COUNT(*) AS count FROM wishes GROUP BY skin_id').all()
-  const wished = visitorKey ? db.prepare('SELECT skin_id FROM wishes WHERE visitor_key=?').all(visitorKey) : []
+  const wished = userId ? db.prepare('SELECT skin_id FROM wishes WHERE user_id=?').all(userId) : visitorKey ? db.prepare('SELECT skin_id FROM wishes WHERE visitor_key=?').all(visitorKey) : []
   const creators = db.prepare(`SELECT c.*,u.username,u.email,u.phone,u.role FROM creators c LEFT JOIN users u ON u.id=c.user_id ORDER BY c.id`).all()
   const wishMap = new Map(wishCounts.map(row => [row.skin_id, row.count]))
   const propsBySkin = new Map()
@@ -194,7 +208,7 @@ function overview(session) {
 }
 
 app.get('/api/health', (req, res) => res.json({ data: { ok: true, database: 'sqlite', time: new Date().toISOString() } }))
-app.get('/api/bootstrap', (req, res) => res.json({ data: bootstrapData(clean(req.headers['x-visitor-id'], 100)) }))
+app.get('/api/bootstrap', (req, res) => res.json({ data: bootstrapData(clean(req.headers['x-visitor-id'], 100), sessionFor(req)?.user.id || null) }))
 app.get('/api/auth/me', (req, res) => {
   const session = sessionFor(req)
   res.json({ data: session ? publicUser(session.user, session.active_role) : null })
@@ -232,7 +246,7 @@ app.post('/api/auth/register', (req, res) => {
   if (!consumeCode(identifier, 'register', code)) return fail(res, 422, '验证码错误或已过期，请重新获取')
   const result = db.prepare(`INSERT INTO users(${channel},password_hash,display_name,role) VALUES (?,?,?,'user')`).run(identifier, hashPassword(password), displayName)
   const user = getUser(result.lastInsertRowid)
-  createSession(res, user)
+  createSession(res, user, clean(req.headers['x-visitor-id'], 100))
   res.status(201).json({ data: publicUser(user) })
 })
 
@@ -248,7 +262,7 @@ app.post('/api/auth/login', (req, res) => {
   } else if (!verifyPassword(String(req.body.password || ''), user.password_hash)) {
     return fail(res, 401, '密码不正确，请重试')
   }
-  createSession(res, user)
+  createSession(res, user, clean(req.headers['x-visitor-id'], 100))
   res.json({ data: publicUser(user) })
 })
 
@@ -271,8 +285,8 @@ app.post('/api/wishes/:skinId', (req, res) => {
   const visitorKey = clean(req.headers['x-visitor-id'], 100)
   if (visitorKey.length < 8) return fail(res, 422, '访客标识无效，请刷新页面')
   if (!db.prepare('SELECT id FROM skins WHERE id=?').get(skinId)) return fail(res, 404, '未找到该干员形态')
-  const existing = db.prepare('SELECT id FROM wishes WHERE skin_id=? AND visitor_key=?').get(skinId, visitorKey)
   const session = sessionFor(req)
+  const existing = session ? db.prepare('SELECT id FROM wishes WHERE skin_id=? AND user_id=?').get(skinId, session.user.id) : db.prepare('SELECT id FROM wishes WHERE skin_id=? AND visitor_key=?').get(skinId, visitorKey)
   if (existing) db.prepare('DELETE FROM wishes WHERE id=?').run(existing.id)
   else db.prepare('INSERT INTO wishes(skin_id,visitor_key,user_id) VALUES (?,?,?)').run(skinId, visitorKey, session?.user.id || null)
   const count = db.prepare('SELECT COUNT(*) AS count FROM wishes WHERE skin_id=?').get(skinId).count
@@ -379,7 +393,9 @@ function createProp(req, res, adminMode) {
   const parsed = validateProp({ ...req.body, creatorId: adminMode ? req.body.creatorId : req.session.user.creator_id })
   if (parsed.error) return fail(res, 422, parsed.error)
   const p = parsed.data
+  const previousCount = db.prepare('SELECT COUNT(*) AS count FROM props WHERE skin_id=?').get(p.skinId).count
   const result = db.prepare(`INSERT INTO props(skin_id,creator_id,title,type,category,url,extraction_code,description,is_demo,updated_at) VALUES (?,?,?,?,?,?,?,?,0,CURRENT_TIMESTAMP)`).run(p.skinId, p.creatorId, p.title, p.type, p.category, p.url, p.extractionCode, p.description)
+  if (previousCount === 0) notifySkinOpen(db, p.skinId, p.title)
   audit(req.session.user.id, '新增道具', 'prop', result.lastInsertRowid, p.title)
   res.status(201).json({ data: { id: Number(result.lastInsertRowid), message: '开源道具已发布' } })
 }
@@ -417,6 +433,8 @@ app.delete('/api/admin/props/:id', requireAdmin, (req, res) => deleteProp(req, r
 app.post('/api/creator/props', requireCreator, (req, res) => createProp(req, res, false))
 app.patch('/api/creator/props/:id', requireCreator, (req, res) => updateProp(req, res, false))
 app.delete('/api/creator/props/:id', requireCreator, (req, res) => deleteProp(req, res, false))
+
+registerCommunityRoutes(app, { db, sessionFor, requireAuth, requireAdmin, requireCreator, fail, clean, audit })
 
 const dist = path.join(here, '..', 'dist')
 if (fs.existsSync(dist)) {

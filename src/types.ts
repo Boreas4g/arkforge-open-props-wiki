@@ -110,6 +110,68 @@ export interface AuditLog {
   createdAt: string
 }
 
+export type PhotoStatus = 'pending' | 'approved' | 'rejected'
+export type TicketStatus = 'open' | 'replied' | 'closed'
+
+export interface AppNotification {
+  id: number
+  type: string
+  title: string
+  body: string
+  operatorId: string
+  ticketId: number | null
+  createdAt: string
+  readAt: number | null
+}
+
+export interface CommunityPhoto {
+  id: number
+  propId: number
+  title: string
+  operatorId: string
+  operatorName: string
+  skinId: string
+  skinName: string
+  creatorId: number
+  creatorName: string
+  image: string
+  mime: string
+  caption: string
+  status: PhotoStatus
+  createdAt: string
+  reviewedAt: string | null
+  reviewNote: string
+}
+
+export interface TicketReply {
+  id: number
+  message: string
+  authorRole: string
+  authorName: string
+  createdAt: string
+}
+
+export interface ProjectTicket {
+  id: number
+  propId: number
+  title: string
+  operatorId: string
+  operatorName: string
+  skinId: string
+  skinName: string
+  creatorId: number
+  creatorName: string
+  subject: string
+  message: string
+  status: TicketStatus
+  createdAt: string
+  updatedAt: string
+  replies: TicketReply[]
+}
+
+export const photoStatusText: Record<PhotoStatus, string> = { pending: '待审核', approved: '已公开', rejected: '未通过' }
+export const ticketStatusText: Record<TicketStatus, string> = { open: '待回复', replied: '已回复', closed: '已关闭' }
+
 export interface AdminAccount {
   id: number
   username?: string
