@@ -5,7 +5,6 @@ import { toast } from 'sonner'
 import Logo from './Logo'
 import AuthDialog from './AuthDialog'
 import OperatorDialog from './OperatorDialog'
-import CreatorDialog from './CreatorDialog'
 import Backdrop from './Backdrop'
 import Toolbox from './Toolbox'
 import { logoutRequest, useApp } from '@/context/AppContext'
@@ -143,7 +142,6 @@ export default function Layout() {
       </nav>
       <AuthDialog />
       <OperatorDialog />
-      <CreatorDialog />
       <Toolbox open={toolboxOpen} onClose={() => setToolboxOpen(false)} />
     </div>
   )

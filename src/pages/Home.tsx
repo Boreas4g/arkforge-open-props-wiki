@@ -108,8 +108,8 @@ export default function Home() {
       <section className="archive-intro">
         <div>
           <div className="section-code"><span>BABEL ARCHIVE</span> / 001—{data?.stats.operators || '---'}</div>
-          <h1>把图纸留在灯下，<br />等一个愿意动手的人<span>。</span></h1>
-          <p>从干员皮肤到 Cosplay 道具：谁开的源、做到哪一步、还缺什么，都收在一页档案里。找到它，下载它，也让下一位创作者站在你的肩膀上。</p>
+          <h1>信息洪流跨越无边星海<br />现实于此交汇</h1>
+          <p>虚拟走向现实的路蜿蜒向远方，先驱者们留下足迹，愿后来者们携手，拾级而上</p>
         </div>
         <div className="archive-stats">
           <div><Box size={17} /><strong>{data?.stats.projects || 0}</strong><span>份开源图纸</span></div>

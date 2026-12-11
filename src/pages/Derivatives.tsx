@@ -9,7 +9,7 @@ export default function Derivatives() {
   return (
     <div className="page-pad derivatives-page">
       <section className="page-heading split-heading">
-        <div><div className="section-code">DERIVATIVE ARCHIVE / 衍生档案</div><h1>把喜欢的东西，<br />做成能带走的形状<span>。</span></h1><p>游戏机制、场景物件，还有那些没能做成道具的想象，都收在这里。它们是干员档案之外的另一条创作线。</p></div>
+        <div><div className="section-code">DERIVATIVE ARCHIVE / 衍生档案</div><h1>万千的珍奇，云泥的工巧<br />创意永无止境</h1><p>有形的重量，无边的想象</p></div>
         <div className="heading-note">当前 {derivatives.length} 个衍生类别：{derivatives.map(item => item.name).join('、')}。<br />新的衍生内容会继续归入这里。</div>
       </section>
       <div className="derivative-stats">

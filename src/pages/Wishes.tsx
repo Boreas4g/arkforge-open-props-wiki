@@ -11,6 +11,7 @@ export default function Wishes() {
     .flatMap(operator => operator.skins.filter(skin => !skin.props.length).map(skin => ({ operator, skin })))
     .filter(item => (scope === 'all' || wishedSkinIds.has(item.skin.id)) && (!search || `${item.operator.name}${item.skin.name}`.toLowerCase().includes(search.toLowerCase())))
     .sort((a, b) => b.skin.wishCount - a.skin.wishCount), [data, search, scope, wishedSkinIds])
+  const maxWish = useMemo(() => Math.max(1, ...wishes.map(item => item.skin.wishCount)), [wishes])
   return (
     <div className="page-pad wishes-page">
       <section className="page-heading split-heading">
@@ -22,16 +23,28 @@ export default function Wishes() {
         <div className="wish-search filter-search"><Search size={18} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="搜索干员或皮肤" aria-label="搜索许愿皮肤" /></div>
       </div>
       {wishes.length ? <div className="wish-table">
-        <div className="wish-table-head"><span>排名 / 干员</span><span>待开源皮肤</span><span>许愿人数</span><span>操作</span></div>
+        <div className="wish-table-head"><span>干员 / 皮肤</span><span>许愿进度</span><span>操作</span><span className="wish-head-side" aria-hidden="true" /></div>
         {wishes.slice(0, 100).map(({ operator, skin }, index) => (
           <div className="wish-row" key={skin.id}>
-            <button className="wish-operator" onClick={() => openOperator(operator.id)}><span className="wish-rank">{String(index + 1).padStart(2, '0')}</span><img className="wish-skin-thumb" src={skin.avatar || operator.avatar} alt={`${operator.name} · ${skin.name}`} loading="lazy" decoding="async" /><span><strong>{operator.name}</strong><small>{operator.profession} · {'★'.repeat(operator.rarity)}</small></span></button>
-            <button className="wish-skin" onClick={() => openOperator(operator.id)}>{skin.name}<ArrowUpRight size={14} /></button>
-            <div className="wish-number"><strong>{skin.wishCount}</strong><span>人想要</span><div><i style={{ width: `${Math.min(100, skin.wishCount)}%` }} /></div></div>
-            <button className={`button wish-small ${wishedSkinIds.has(skin.id) ? 'wished' : ''}`} onClick={() => { void toggleWish(skin.id).catch(() => undefined) }}><Heart size={15} fill={wishedSkinIds.has(skin.id) ? 'currentColor' : 'none'} />{wishedSkinIds.has(skin.id) ? '已许愿' : '许愿'}</button>
+            <div className="wish-main">
+              <button className="wish-operator" onClick={() => openOperator(operator.id)}>
+                <span className="wish-rank">{String(index + 1).padStart(2, '0')}</span>
+                <img className="wish-skin-thumb" src={skin.avatar || operator.avatar} alt={`${operator.name} · ${skin.name}`} loading="lazy" decoding="async" />
+                <span className="wish-identity">
+                  <span className="wish-name-line"><strong>{operator.name}</strong><i>/</i><em>{skin.name}</em><ArrowUpRight size={13} /></span>
+                  <small>{operator.profession} · {'★'.repeat(operator.rarity)}</small>
+                </span>
+              </button>
+              <div className="wish-number">
+                <div className="wish-number-top"><strong>{skin.wishCount}</strong><span>人想要</span></div>
+                <div className="wish-meter"><i style={{ width: `${Math.max(4, (skin.wishCount / maxWish) * 100)}%` }} /></div>
+              </div>
+              <button className={`button wish-small ${wishedSkinIds.has(skin.id) ? 'wished' : ''}`} onClick={() => { void toggleWish(skin.id).catch(() => undefined) }}><Heart size={15} fill={wishedSkinIds.has(skin.id) ? 'currentColor' : 'none'} />{wishedSkinIds.has(skin.id) ? '已许愿' : '许愿'}</button>
+            </div>
+            <div className="wish-side" aria-hidden="true" />
           </div>
         ))}
-      </div> : <div className="page-empty"><HeartHandshake size={38} strokeWidth={1.2} /><h2>{search ? '没有找到匹配的许愿皮肤' : scope === 'mine' ? '你还没有待开源的许愿' : '当前没有待开源皮肤'}</h2><p>{scope === 'mine' && !search ? '去图鉴找到喜欢的形态，点击“为这个皮肤许愿”。开源后会在工单中心通知你。' : '换一个关键词，或查看其他许愿。'}</p>{scope === 'mine' && !search ? <Link to="/" className="button primary">去干员图鉴许愿<ArrowUpRight size={16} /></Link> : <button className="button secondary" onClick={() => { setSearch(''); setScope('all') }}>查看全部许愿</button>}</div>}
+      </div> : <div className="page-empty"><HeartHandshake size={38} strokeWidth={1.2} /><h2>{search ? '没有找到匹配的许愿皮肤' : scope === 'mine' ? '你还没有待开源的许愿' : '当前没有待开源皮肤'}</h2><p>{scope === 'mine' && !search ? '去图鉴找到喜欢的皮肤，点击“为这款皮肤许愿”。开源后会在工单中心通知你。' : '换一个关键词，或查看其他许愿。'}</p>{scope === 'mine' && !search ? <Link to="/" className="button primary">去干员图鉴许愿<ArrowUpRight size={16} /></Link> : <button className="button secondary" onClick={() => { setSearch(''); setScope('all') }}>查看全部许愿</button>}</div>}
       {wishes.length > 100 && <p className="list-footnote">当前显示前 100 条，可搜索精确查找。</p>}
     </div>
   )

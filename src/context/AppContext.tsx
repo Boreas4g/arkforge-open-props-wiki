@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { api, json } from '@/lib/api'
 import type { BootstrapData, Creator, Operator, User } from '@/types'
@@ -35,6 +36,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [operatorId, setOperatorId] = useState<string | null>(null)
   const [creatorId, setCreatorId] = useState<number | null>(null)
   const [unreadCount, setUnreadCount] = useState(0)
+  const navigate = useNavigate()
 
   const refreshInbox = useCallback(async () => {
     try {
@@ -97,7 +99,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setAuthOpen, setUser,
     openOperator: setOperatorId,
     closeOperator: () => setOperatorId(null),
-    openCreator: setCreatorId,
+    openCreator: (id: number) => { setOperatorId(null); navigate('/creators/' + id) },
     closeCreator: () => setCreatorId(null),
     refresh, toggleWish,
   }), [data, user, loading, error, authOpen, unreadCount, operatorId, creatorId, refresh, toggleWish, refreshInbox])

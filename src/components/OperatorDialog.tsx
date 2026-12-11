@@ -78,7 +78,7 @@ export default function OperatorDialog() {
               <h2>{operator.name}</h2>
               <p>{operator.nameEn}</p>
               <div className="art-completion"><span>开源完成度</span><strong>{operator.completion}%</strong><div><i style={{ width: `${operator.completion}%` }} /></div></div>
-              <a href={activeSkin?.sourceUrl || operator.prtsUrl} target="_blank" rel="noreferrer">查看 PRTS 原始资料 <ExternalLink size={13} /></a>
+              <a href={operator.prtsUrl} target="_blank" rel="noreferrer">查看干员 PRTS 档案 <ExternalLink size={13} /></a>
             </div>
           </section>
           <section className="operator-resources">
@@ -98,8 +98,7 @@ export default function OperatorDialog() {
               ))}
             </div>
             <div className="skin-resource-detail">
-              <div className="detail-heading"><div><span>SELECTED FORM</span><h3>{activeSkin?.name}</h3></div><span>{activeSkin?.props.length ? 'OPEN SOURCED' : 'AWAITING MAKER'}</span></div>
-              {activeSkin?.props.length ? (
+                {activeSkin?.props.length ? (
                 <div className="prop-groups">
                   <PropGroup category="weapon" title="武器" english="WEAPONS" items={activeSkin.props.filter(prop => prop.category === 'weapon')} openCreator={openCreator} copyCode={copyCode} openPhoto={setPhotoProp} openFeedback={setFeedbackProp} />
                   <PropGroup category="accessory" title="配饰" english="ACCESSORIES" items={activeSkin.props.filter(prop => prop.category === 'accessory')} openCreator={openCreator} copyCode={copyCode} openPhoto={setPhotoProp} openFeedback={setFeedbackProp} />
