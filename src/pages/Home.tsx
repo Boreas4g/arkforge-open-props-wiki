@@ -103,20 +103,18 @@ export default function Home() {
     })
   }, [data, deferredSearch, selectedProfessions, selectedFactions, rarity, status, archiveSort])
 
-  const activeCount = selectedProfessions.length + selectedFactions.length + (rarity !== '全部' ? 1 : 0) + (status !== 'all' ? 1 : 0)
-
   return (
     <div className="archive-page page-pad">
       <section className="archive-intro">
         <div>
-          <div className="section-code"><span>BABEL ARCHIVE</span> / 001—{data?.stats.operators || '---'} · 全部档案同等陈列</div>
-          <h1>把每一件道具图纸，<br />接入泰拉的公共档案网络<span>。</span></h1>
-          <p>为每一位博士连接干员形态与 Cosplay 道具图纸。档案馆不推荐任何一位干员：所有档案同尺寸、同光照、同一套索引；差异只来自进度与图纸本身。</p>
+          <div className="section-code"><span>BABEL ARCHIVE</span> / 001—{data?.stats.operators || '---'}</div>
+          <h1>把图纸留在灯下，<br />等一个愿意动手的人<span>。</span></h1>
+          <p>从干员皮肤到 Cosplay 道具：谁开的源、做到哪一步、还缺什么，都收在一页档案里。找到它，下载它，也让下一位创作者站在你的肩膀上。</p>
         </div>
         <div className="archive-stats">
           <div><Box size={17} /><strong>{data?.stats.projects || 0}</strong><span>份开源图纸</span></div>
           <div><Users size={17} /><strong>{data?.stats.creators || 0}</strong><span>位创作者</span></div>
-          <div><HeartHandshake size={17} /><strong>{data?.stats.wishes || 0}</strong><span>个形态许愿</span></div>
+          <div><HeartHandshake size={17} /><strong>{data?.stats.wishes || 0}</strong><span>款皮肤许愿</span></div>
         </div>
       </section>
 
@@ -158,16 +156,11 @@ export default function Home() {
             </div>
           )}
         </div>
-        <div className="filter-actions">
-          <span className="filter-active-count">{activeCount ? `已选 ${activeCount} 项筛选` : '未使用筛选'}</span>
-          <label className="filter-sort">排序<select value={archiveSort} onChange={event => setSingle('sort', event.target.value, 'release')}><option value="release">按实装日期</option><option value="projects">开源图纸数</option><option value="completion">形态完成度</option><option value="wishes">许愿人数</option><option value="rarity">星级</option><option value="name">名称</option></select></label>
-          <button className="reset-button" onClick={reset}><RotateCcw size={14} /> 重置</button>
-        </div>
-      </section>
+              </section>
 
       <div className="archive-toolbar">
         <div><i className="legend-open" /> 已开源 <i className="legend-trial" /> 试打中 <i className="legend-build" /> 制作中 <i className="legend-plan" /> 规划中</div>
-        <div><span>匹配 {filtered.length} 名干员 · 默认按实装日期</span></div>
+        <div className="toolbar-actions"><span>匹配 {filtered.length} 名干员</span><label>排序<select value={archiveSort} onChange={event => setSingle('sort', event.target.value, 'release')}><option value="release">按实装日期</option><option value="projects">开源图纸数</option><option value="completion">皮肤完成度</option><option value="wishes">许愿人数</option><option value="rarity">星级</option><option value="name">名称</option></select></label><button className="reset-button" onClick={reset}><RotateCcw size={14} /> 重置</button></div>
       </div>
 
       {loading ? <div className="operator-grid">{Array.from({ length: 18 }, (_, i) => <div className="operator-skeleton" key={i} />)}</div> : error ? (
@@ -175,7 +168,7 @@ export default function Home() {
       ) : filtered.length ? (
         <>
           <div className="operator-grid">{filtered.slice(0, limit).map((op, index) => <OperatorCard key={op.id} operator={op} index={index} onClick={() => openOperator(op.id)} />)}</div>
-          <div className="load-more"><span>已显示 {Math.min(limit, filtered.length)} / {filtered.length} · 无推荐位，按所选排序陈列</span>{limit < filtered.length && <button className="button secondary" onClick={loadMore}>加载更多干员<ArrowDown size={16} /></button>}</div>
+          <div className="load-more"><span>已显示 {Math.min(limit, filtered.length)} / {filtered.length}</span>{limit < filtered.length && <button className="button secondary" onClick={loadMore}>加载更多干员<ArrowDown size={16} /></button>}</div>
         </>
       ) : <div className="page-empty"><Search size={32} /><h2>没有匹配的干员</h2><p>试着减少筛选条件，或在顶部搜索栏换一个关键词。</p><button className="button secondary" onClick={reset}>清空筛选</button></div>}
     </div>

@@ -83,11 +83,11 @@ export default function OperatorDialog() {
           </section>
           <section className="operator-resources">
             <div className="resource-summary">
-              <div><span>已开源形态</span><strong>{operator.openSkins}<small> / {operator.totalSkins}</small></strong></div>
+              <div><span>已开源皮肤</span><strong>{operator.openSkins}<small> / {operator.totalSkins}</small></strong></div>
               <div><span>开源项目</span><strong>{operator.projectCount}<small> 个</small></strong></div>
               <div><span>等待许愿</span><strong>{operator.wishCount}<small> 人</small></strong></div>
             </div>
-            <div className="skin-tabs" role="tablist" aria-label="干员形态">
+            <div className="skin-tabs" role="tablist" aria-label="干员皮肤">
               {operator.skins.map((skin, index) => (
                 <button key={skin.id} role="tab" aria-selected={skin.id === activeSkin?.id} className={skin.id === activeSkin?.id ? 'active' : ''} onClick={() => setActiveSkinId(skin.id)}>
                   <span>{String(index + 1).padStart(2, '0')}</span>
@@ -107,11 +107,11 @@ export default function OperatorDialog() {
               ) : (
                 <div className="empty-resource">
                   <PackageOpen size={38} strokeWidth={1.2} />
-                  <h4>这个形态，还在等一份开源图纸</h4>
+                  <h4>这款皮肤，还在等一份开源图纸</h4>
                   <p>许下愿望，让创作者看见真实需求。再次点击可取消许愿。</p>
                   <button className={`button wish-button ${wishedSkinIds.has(activeSkin?.id || '') ? 'wished' : ''}`} onClick={wish} disabled={wishing}>
                     <Heart size={18} fill={wishedSkinIds.has(activeSkin?.id || '') ? 'currentColor' : 'none'} />
-                    {wishedSkinIds.has(activeSkin?.id || '') ? '已许愿' : '为这个形态许愿'}
+                    {wishedSkinIds.has(activeSkin?.id || '') ? '已许愿' : '为这款皮肤许愿'}
                     <span>{activeSkin?.wishCount || 0} 人</span>
                   </button>
                 </div>

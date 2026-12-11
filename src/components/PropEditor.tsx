@@ -55,11 +55,11 @@ export default function PropEditor({ open, onClose, prop, adminMode, onSaved }: 
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={prop ? '编辑开源道具' : '发布开源道具'} description="链接将立即显示在对应干员形态下" size="md">
+    <Modal open={open} onClose={onClose} title={prop ? '编辑开源道具' : '发布开源道具'} description="链接将立即显示在对应干员皮肤下" size="md">
       <form className="form-stack prop-editor" onSubmit={submit}>
         <div className="form-grid-2">
           <label>干员／衍生品<select value={operatorId} onChange={e => setOperatorId(e.target.value)}>{[...(data?.operators || []), ...(data?.derivatives || [])].map(op => <option key={op.id} value={op.id}>{op.name} / {op.profession}</option>)}</select></label>
-          <label>形态<select value={skinId} onChange={e => setSkinId(e.target.value)} required>{skins.map(skin => <option key={skin.id} value={skin.id}>{skin.name}{skin.props.length ? `（已有 ${skin.props.length} 项）` : '（等待开源）'}</option>)}</select></label>
+          <label>皮肤<select value={skinId} onChange={e => setSkinId(e.target.value)} required>{skins.map(skin => <option key={skin.id} value={skin.id}>{skin.name}{skin.props.length ? `（已有 ${skin.props.length} 项）` : '（等待开源）'}</option>)}</select></label>
         </div>
         {adminMode && <label>署名创作者<select value={creatorId} onChange={e => setCreatorId(Number(e.target.value))}>{data?.creators.map(creator => <option key={creator.id} value={creator.id}>{creator.name}</option>)}</select></label>}
         <label>道具名称<input value={title} onChange={e => setTitle(e.target.value)} placeholder="例如：影霄·佩剑分色打印组件" minLength={2} required /></label>

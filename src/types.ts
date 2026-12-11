@@ -22,6 +22,7 @@ export interface Skin {
   operatorId: string
   name: string
   image: string
+  avatar?: string
   sourceUrl: string
   props: PropItem[]
   wishCount: number

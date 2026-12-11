@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Plus, Pencil, Trash2, Search, ShieldCheck, Hammer, LayoutDashboard, Box, Users, Shield, UserRound, ExternalLink, Activity, FileClock, ArrowUpRight, LockKeyhole, Images, MessageSquareText } from 'lucide-react'
+import { Plus, Pencil, Trash2, Search, ShieldCheck, Hammer, LayoutDashboard, Box, Users, Shield, UserRound, ExternalLink, Activity, FileClock, ArrowUpRight, LockKeyhole, Images } from 'lucide-react'
 import { toast } from 'sonner'
 import { useApp } from '@/context/AppContext'
 import { api, json } from '@/lib/api'
@@ -74,7 +74,6 @@ export default function Studio() {
     { id: 'overview' as Tab, label: '概览', icon: LayoutDashboard },
     { id: 'props' as Tab, label: adminMode ? '道具管理' : '我的道具', icon: Box },
     ...(adminMode ? [{ id: 'photos' as Tab, label: '返图审核', icon: Images }] : []),
-    { id: 'tickets' as Tab, label: '项目工单', icon: MessageSquareText },
     ...(adminMode ? [{ id: 'creators' as Tab, label: '创作者', icon: Users }, { id: 'admins' as Tab, label: '管理员', icon: Shield }] : []),
     { id: 'profile' as Tab, label: '我的主页', icon: UserRound },
   ]
@@ -85,7 +84,16 @@ export default function Studio() {
     <div className="studio-page page-pad">
       <section className="studio-heading">
         <div><div className="section-code">CONTROL DESK / {adminMode ? 'ADMINISTRATOR' : 'CREATOR'}</div><h1>{adminMode ? '开源档案控制台' : `${currentCreator?.name || user.displayName}的工作台`}</h1><p>{adminMode ? '管理道具、创作者与子管理员。所有修改会实时同步到前台档案。' : '发布你的开源图纸，维护创作者主页与联系方式。'}</p></div>
-        {user.role === 'admin' && <div className="role-switch"><span>当前身份</span><button className={adminMode ? 'active' : ''} onClick={() => switchRole('admin')}><ShieldCheck size={16} /> 管理员</button><button className={!adminMode ? 'active' : ''} onClick={() => switchRole('creator')}><Hammer size={16} /> 创作者</button></div>}
+        {user.role === 'admin' && (
+          <div className="role-panel">
+            <span className="role-caption">当前身份</span>
+            <div className="role-slider">
+              <i className={adminMode ? '' : 'right'} />
+              <button className={adminMode ? 'active' : ''} onClick={() => switchRole('admin')}><ShieldCheck size={15} />管理员</button>
+              <button className={!adminMode ? 'active' : ''} onClick={() => switchRole('creator')}><Hammer size={15} />创作者</button>
+            </div>
+          </div>
+        )}
       </section>
       <div className="studio-layout">
         <nav className="studio-tabs" aria-label="工作台栏目">{tabs.map(({ id, label, icon: Icon }) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}><Icon size={17} />{label}</button>)}</nav>
@@ -96,13 +104,15 @@ export default function Studio() {
               <button onClick={() => setTab('props')}><Box size={18} /><b>道具管理</b><span>{adminMode ? '管理全部道具与来源' : '编辑我的图纸与说明'}</span></button>
               {adminMode
                 ? <button onClick={() => setTab('photos')}><Images size={18} /><b>返图审核</b><span>处理待审核的实物返图</span></button>
-                : <button onClick={() => currentCreator && editCreator(currentCreator)}><UserRound size={18} /><b>编辑主页</b><span>维护头像、简介与联系方式</span></button>}
-              <button onClick={() => setTab('tickets')}><MessageSquareText size={18} /><b>项目工单</b><span>查看并回复用户反馈</span></button>
+                : <button onClick={() => { window.location.href = '/photos' }}><Images size={18} /><b>返图专区</b><span>看看大家把图纸做成了什么</span></button>}
+              {adminMode
+                ? <button onClick={() => setTab('creators')}><Users size={18} /><b>创作者管理</b><span>查看与维护创作者档案</span></button>
+                : <button onClick={() => setTab('profile')}><UserRound size={18} /><b>我的主页</b><span>查看前台展示的完整资料</span></button>}
             </div>
             <div className="studio-metrics">
               <div><span>{adminMode ? '全部开源项目' : '我的开源项目'}</span><strong>{props.length}</strong><small>已发布链接</small></div>
               <div><span>{adminMode ? '入驻创作者' : '关联干员'}</span><strong>{adminMode ? data?.stats.creators || 0 : new Set(props.map(prop => prop.operatorName)).size}</strong><small>{adminMode ? '拥有独立创作者档案' : '已覆盖干员'}</small></div>
-              <div><span>{adminMode ? '干员条目' : '个人主页状态'}</span><strong>{adminMode ? data?.stats.operators || 0 : currentCreator ? '正常' : '待建'}</strong><small>{adminMode ? `${data?.stats.skins || 0} 个皮肤形态` : '前台已可访问'}</small></div>
+              <div><span>{adminMode ? '干员皮肤' : '个人主页状态'}</span><strong>{adminMode ? data?.stats.operators || 0 : currentCreator ? '正常' : '待建'}</strong><small>{adminMode ? `${data?.stats.skins || 0} 个皮肤形态` : '前台已可访问'}</small></div>
               <div><span>{adminMode ? '许愿信号' : '账号权限'}</span><strong>{adminMode ? data?.stats.wishes || 0 : '创作者'}</strong><small>{adminMode ? '等待开源的真实需求' : '链接与资料管理'}</small></div>
             </div>
             <div className="overview-columns">
@@ -113,12 +123,11 @@ export default function Studio() {
 
           {tab === 'props' && <>
             <div className="studio-toolbar"><div className="filter-search"><Search size={17} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="搜索道具、干员或创作者" aria-label="搜索后台道具" /></div><button className="button primary" onClick={() => { setEditingProp(null); setEditorOpen(true) }}><Plus size={17} /> 发布道具</button></div>
-            <div className={`data-table prop-admin-table ${adminMode ? 'admin' : 'creator'}`}><div className="data-table-head"><span>道具项目</span><span>干员 / 形态</span>{adminMode && <span>创作者</span>}<span>来源</span><span>更新日期</span><span>操作</span></div>{loading ? <div className="table-empty">正在读取工作台数据…</div> : filteredProps.map(prop => <div className="data-row" key={prop.id}><div className="table-project"><span className={`source-icon ${prop.type}`}>{prop.type === 'makerworld' ? 'MW' : 'BD'}</span><span><strong>{prop.title}</strong><small>{prop.category === 'weapon' ? '武器' : '配饰'} · {prop.description || '暂无项目说明'}</small></span></div><div className="table-operator"><img src={prop.operatorAvatar} alt="" /><span>{prop.operatorName}<small>{prop.skinName}</small></span></div>{adminMode && <span>{prop.creatorName}</span>}<a href={prop.url} target="_blank" rel="noreferrer">{prop.type === 'makerworld' ? 'MakerWorld' : '百度网盘'}<ExternalLink size={12} /></a><time>{prop.updatedAt.slice(0, 10)}</time><div className="row-actions"><button onClick={() => editProp(prop)} aria-label={`编辑${prop.title}`}><Pencil size={15} /></button><button className="danger" onClick={() => remove(prop)} aria-label={`删除${prop.title}`}><Trash2 size={15} /></button></div></div>)}</div>
+            <div className={`data-table prop-admin-table ${adminMode ? 'admin' : 'creator'}`}><div className="data-table-head"><span>道具项目</span><span>干员 / 皮肤</span>{adminMode && <span>创作者</span>}<span>来源</span><span>更新日期</span><span>操作</span></div>{loading ? <div className="table-empty">正在读取工作台数据…</div> : filteredProps.map(prop => <div className="data-row" key={prop.id}><div className="table-project"><span className={`source-icon ${prop.type}`}>{prop.type === 'makerworld' ? 'MW' : 'BD'}</span><span><strong>{prop.title}</strong><small>{prop.category === 'weapon' ? '武器' : '配饰'} · {prop.description || '暂无项目说明'}</small></span></div><div className="table-operator"><img src={prop.operatorAvatar} alt="" /><span>{prop.operatorName}<small>{prop.skinName}</small></span></div>{adminMode && <span>{prop.creatorName}</span>}<a href={prop.url} target="_blank" rel="noreferrer">{prop.type === 'makerworld' ? 'MakerWorld' : '百度网盘'}<ExternalLink size={12} /></a><time>{prop.updatedAt.slice(0, 10)}</time><div className="row-actions"><button onClick={() => editProp(prop)} aria-label={`编辑${prop.title}`}><Pencil size={15} /></button><button className="danger" onClick={() => remove(prop)} aria-label={`删除${prop.title}`}><Trash2 size={15} /></button></div></div>)}</div>
             {!loading && !filteredProps.length && <div className="table-empty">暂无匹配项目，点击“发布道具”创建第一条链接。</div>}
           </>}
 
           {tab === 'photos' && adminMode && <CommunityStudio mode="photos" adminMode={adminMode} />}
-          {tab === 'tickets' && <CommunityStudio mode="tickets" adminMode={adminMode} />}
 
           {tab === 'creators' && adminMode && <>
             <div className="studio-toolbar"><div><h2>创作者档案</h2><p>创建账号或编辑任意创作者的公开资料。</p></div><button className="button primary" onClick={() => setAccountMode('creator')}><Plus size={17} /> 创建创作者</button></div>
@@ -130,7 +139,45 @@ export default function Studio() {
             <div className="admin-list">{accounts.map(account => <div key={account.id}><ShieldCheck size={21} /><span><strong>{account.displayName}</strong><small>{account.username || account.email || account.phone}</small></span><span className="role-badge admin">{account.isSuper ? '主管理员' : account.role === 'admin' ? '管理员' : '创作者'}</span>{user.isSuper ? <button className="button secondary small" onClick={() => setEditingAccount(account)}><Pencil size={14} /> 修改凭据</button> : <span>全部内容权限</span>}</div>)}</div>
           </>}
 
-          {tab === 'profile' && <div className="profile-panel"><img src={currentCreator?.avatar} alt="" /><div><div className="section-code">PUBLIC MAKER PROFILE</div><h2>{currentCreator?.name}</h2><p>{currentCreator?.bio}</p><span>前台显示头像、社交链接、微信二维码与 QQ 号。</span></div><div className="profile-panel-actions"><button className="button secondary" onClick={() => currentCreator && openCreator(currentCreator.id)}>预览主页<ArrowUpRight size={15} /></button><button className="button primary" onClick={() => currentCreator && editCreator(currentCreator)}><Pencil size={15} /> 编辑主页</button></div></div>}
+          {tab === 'profile' && currentCreator && (
+            <div className="studio-profile">
+              <header className="studio-profile-hero">
+                <img src={currentCreator.avatar} alt="创作者头像" />
+                <div className="studio-profile-copy">
+                  <div className="section-code">PUBLIC MAKER PROFILE</div>
+                  <h2>{currentCreator.name}</h2>
+                  <p>{currentCreator.bio || '还没有填写简介。'}</p>
+                  <div className="studio-profile-links">
+                    {currentCreator.makerworldUrl && <a href={currentCreator.makerworldUrl} target="_blank" rel="noreferrer">MakerWorld<ExternalLink size={12} /></a>}
+                    {currentCreator.xhsUrl && <a href={currentCreator.xhsUrl} target="_blank" rel="noreferrer">小红书<ExternalLink size={12} /></a>}
+                    {currentCreator.bilibiliUrl && <a href={currentCreator.bilibiliUrl} target="_blank" rel="noreferrer">B 站<ExternalLink size={12} /></a>}
+                  </div>
+                </div>
+                <button className="button primary" onClick={() => editCreator(currentCreator)}><Pencil size={15} /> 编辑主页</button>
+              </header>
+              <div className="studio-profile-grid">
+                <section className="studio-profile-card">
+                  <div className="panel-heading"><div><span>CONTACT</span><h2>联系方式</h2></div></div>
+                  <dl className="studio-profile-contact">
+                    <div><dt>微信</dt><dd>{currentCreator.wechatId || '未填写'}</dd></div>
+                    <div><dt>QQ</dt><dd>{currentCreator.qq || '未填写'}</dd></div>
+                    <div><dt>公开邮箱</dt><dd>{currentCreator.email || '未公开'}</dd></div>
+                  </dl>
+                  {currentCreator.wechatQr ? <img className="studio-profile-qr" src={currentCreator.wechatQr} alt="微信二维码" /> : <p className="muted-copy">还没有上传微信二维码。</p>}
+                </section>
+                <section className="studio-profile-card">
+                  <div className="panel-heading"><div><span>PUBLIC PROJECTS</span><h2>公开项目</h2></div><span className="profile-count">{props.filter(prop => prop.creatorId === currentCreator.id).length} 项</span></div>
+                  <div className="studio-profile-projects">
+                    {props.filter(prop => prop.creatorId === currentCreator.id).slice(0, 10).map(prop => (
+                      <a key={prop.id} href={prop.url} target="_blank" rel="noreferrer"><span><strong>{prop.title}</strong><small>{prop.operatorName} · {prop.skinName}</small></span><ExternalLink size={13} /></a>
+                    ))}
+                    {!props.some(prop => prop.creatorId === currentCreator.id) && <p className="muted-copy">还没有公开项目，发布第一份图纸后会显示在这里。</p>}
+                  </div>
+                </section>
+              </div>
+              <p className="studio-profile-note">这份资料会直接展示在前台创作者页，不需要再打开预览弹窗。</p>
+            </div>
+          )}
         </div>
       </div>
       <PropEditor open={editorOpen} onClose={() => setEditorOpen(false)} prop={editingProp} adminMode={adminMode} onSaved={refreshAll} />

@@ -177,7 +177,7 @@ function bootstrapData(visitorKey = '', userId = null) {
   skins.forEach(skin => {
     const skinProps = propsBySkin.get(skin.id) || []
     const dto = {
-      id: skin.id, operatorId: skin.operator_id, name: skin.name, image: skin.image,
+      id: skin.id, operatorId: skin.operator_id, name: skin.name, image: skin.image, avatar: skin.avatar || '',
       sourceUrl: skin.source_url, props: skinProps, wishCount: wishMap.get(skin.id) || 0,
     }
     if (!skinsByOperator.has(skin.operator_id)) skinsByOperator.set(skin.operator_id, [])

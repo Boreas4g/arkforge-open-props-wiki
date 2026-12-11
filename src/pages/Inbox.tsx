@@ -85,7 +85,7 @@ export default function Inbox() {
         notifications.length ? <div className="inbox-list">{notifications.map(notification => {
           const Icon = icons[notification.type] || BellRing
           return <button className={`inbox-item ${notification.readAt ? '' : 'unread'}`} key={notification.id} onClick={() => void openNotification(notification)}><span className="inbox-icon"><Icon size={21} /></span><span className="inbox-copy"><span><strong>{notification.title}</strong><time>{formatTime(notification.createdAt)}</time></span><p>{notification.body}</p><small>{notification.ticketId ? '查看工单与回复' : notification.operatorId ? '查看对应档案' : '点击标记已读'}</small></span>{!notification.readAt && <i aria-label="未读" />}</button>
-        })}</div> : <div className="page-empty"><HeartHandshake size={40} strokeWidth={1.2} /><h2>这里暂时很安静</h2><p>许愿的形态开源、返图完成审核或工单收到回复时，工单中心会第一时间通知你。</p></div>
+        })}</div> : <div className="page-empty"><HeartHandshake size={40} strokeWidth={1.2} /><h2>这里暂时很安静</h2><p>许愿的皮肤开源、返图完成审核或工单收到回复时，工单中心会第一时间通知你。</p></div>
       ) : tickets.length ? <div className="ticket-list">{tickets.map(ticket => <TicketThread key={ticket.id} ticket={ticket} onOpenOperator={openOperator} />)}</div> : <div className="page-empty"><MessagesSquare size={40} strokeWidth={1.2} /><h2>还没有项目工单</h2><p>在干员图鉴中打开一个开源项目，点击“反馈”即可向创作者描述问题。</p></div>}
       <Modal open={Boolean(activeTicket)} onClose={() => setActiveTicket(null)} title={`处理工单 #${activeTicket?.id || ''}`} description="CREATOR SUPPORT / 回复将通知提交人" size="md">
         {activeTicket && <div className="inbox-ticket-work"><TicketThread ticket={activeTicket} onOpenOperator={openOperator} /><ReplyForm value={reply} onChange={setReply} onSubmit={() => void sendReply()} pending={replying} /></div>}

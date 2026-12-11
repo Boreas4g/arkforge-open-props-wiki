@@ -112,7 +112,7 @@ export default function Layout() {
                 if (location.pathname === '/') submitSearch(event.target.value)
               }}
               onKeyDown={event => { if (event.key === 'Enter') submitSearch(query) }}
-              placeholder="搜索干员、形态、创作者…"
+              placeholder="搜索干员、皮肤、创作者…"
               aria-label="全站搜索"
             />
             <kbd>/</kbd>
