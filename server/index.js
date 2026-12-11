@@ -74,7 +74,7 @@ function creatorDto(row) {
   return {
     id: row.id, name: row.name, bio: row.bio, avatar: row.avatar,
     xhsUrl: row.xhs_url, douyinUrl: row.douyin_url, bilibiliUrl: row.bilibili_url,
-    wechatQr: row.wechat_qr, wechatId: row.wechat_id, qq: row.qq,
+    makerworldUrl: row.makerworld_url, wechatQr: row.wechat_qr, wechatId: row.wechat_id, qq: row.qq,
     email: row.email || '', phone: row.phone || '', role: row.role || 'creator',
   }
 }
@@ -158,7 +158,7 @@ function validateProp(body) {
 function overview(session) {
   const isAdmin = session.active_role === 'admin'
   const creatorWhere = isAdmin ? '' : 'WHERE p.creator_id=' + Number(session.user.creator_id)
-  const recent = db.prepare(`SELECT p.*,c.name AS creator_name,s.name AS skin_name,o.name AS operator_name,o.avatar AS operator_avatar FROM props p JOIN creators c ON c.id=p.creator_id JOIN skins s ON s.id=p.skin_id JOIN operators o ON o.id=s.operator_id ${creatorWhere} ORDER BY p.updated_at DESC LIMIT 100`).all()
+  const recent = db.prepare(`SELECT p.*,c.name AS creator_name,s.name AS skin_name,o.name AS operator_name,o.avatar AS operator_avatar FROM props p JOIN creators c ON c.id=p.creator_id JOIN skins s ON s.id=p.skin_id JOIN operators o ON o.id=s.operator_id ${creatorWhere} ORDER BY p.updated_at DESC LIMIT 500`).all()
   const logs = isAdmin ? db.prepare(`SELECT a.*,u.display_name FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 12`).all() : []
   return {
     props: recent.map(row => ({ id: row.id, title: row.title, type: row.type, url: row.url, extractionCode: row.extraction_code, description: row.description, skinId: row.skin_id, creatorId: row.creator_id, creatorName: row.creator_name, skinName: row.skin_name, operatorName: row.operator_name, operatorAvatar: row.operator_avatar, updatedAt: row.updated_at })),
@@ -263,17 +263,18 @@ function updateCreatorProfile(req, res, creatorId) {
     name: clean(req.body.name ?? current.name, 40), bio: clean(req.body.bio ?? current.bio, 500),
     avatar: clean(req.body.avatar ?? current.avatar, 3_000_000),
     xhs_url: clean(req.body.xhsUrl ?? current.xhs_url, 600), douyin_url: clean(req.body.douyinUrl ?? current.douyin_url, 600),
-    bilibili_url: clean(req.body.bilibiliUrl ?? current.bilibili_url, 600), wechat_id: clean(req.body.wechatId ?? current.wechat_id, 80),
+    bilibili_url: clean(req.body.bilibiliUrl ?? current.bilibili_url, 600), makerworld_url: clean(req.body.makerworldUrl ?? current.makerworld_url, 600),
+    wechat_id: clean(req.body.wechatId ?? current.wechat_id, 80),
     wechat_qr: clean(req.body.wechatQr ?? current.wechat_qr, 3_000_000), qq: clean(req.body.qq ?? current.qq, 20),
   }
   if (fields.name.length < 2) return fail(res, 422, '创作者名称至少需要 2 个字符')
-  for (const key of ['xhs_url', 'douyin_url', 'bilibili_url']) {
+  for (const key of ['xhs_url', 'douyin_url', 'bilibili_url', 'makerworld_url']) {
     if (fields[key] && !/^https:\/\//.test(fields[key])) return fail(res, 422, '社交账号链接必须使用 HTTPS')
   }
   for (const key of ['avatar', 'wechat_qr']) {
     if (fields[key] && fields[key].startsWith('data:') && !/^data:image\/(png|jpeg|webp|svg\+xml);base64,/.test(fields[key])) return fail(res, 422, '仅支持 PNG、JPG、WebP 或 SVG 图片')
   }
-  db.prepare(`UPDATE creators SET name=?,bio=?,avatar=?,xhs_url=?,douyin_url=?,bilibili_url=?,wechat_id=?,wechat_qr=?,qq=? WHERE id=?`).run(...Object.values(fields), creatorId)
+  db.prepare(`UPDATE creators SET name=?,bio=?,avatar=?,xhs_url=?,douyin_url=?,bilibili_url=?,makerworld_url=?,wechat_id=?,wechat_qr=?,qq=? WHERE id=?`).run(...Object.values(fields), creatorId)
   audit(req.session.user.id, '更新资料', 'creator', creatorId, fields.name)
   res.json({ data: creatorDto(db.prepare('SELECT c.*,u.email,u.phone,u.role FROM creators c LEFT JOIN users u ON u.id=c.user_id WHERE c.id=?').get(creatorId)) })
 }

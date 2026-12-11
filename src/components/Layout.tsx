@@ -62,7 +62,7 @@ export default function Layout() {
         <main><Outlet /></main>
         <footer className="site-footer">
           <span>ARKFORGE © 2026 · 社区开源道具索引原型</span>
-          <span>干员资料与图像来源 <a href="https://prts.wiki/" target="_blank" rel="noreferrer">PRTS.wiki</a> · 演示数据不代表真实项目审核结果</span>
+          <span>干员资料与图像来源 <a href="https://prts.wiki/" target="_blank" rel="noreferrer">PRTS.wiki</a> · 作品链接与许可证以 MakerWorld 原始页面为准</span>
         </footer>
       </div>
 

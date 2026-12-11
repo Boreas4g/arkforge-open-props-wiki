@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import QRCode from 'qrcode'
-import { ExternalLink, Copy, MessageSquare, BookOpen, Play, AtSign } from 'lucide-react'
+import { ExternalLink, Copy, MessageSquare, BookOpen, Play, AtSign, Box } from 'lucide-react'
 import { toast } from 'sonner'
 import Modal from './Modal'
 import { useApp } from '@/context/AppContext'
@@ -11,7 +11,8 @@ export default function CreatorDialog() {
   useEffect(() => {
     if (!creator) return
     if (creator.wechatQr) { setQr(creator.wechatQr); return }
-    QRCode.toDataURL(`ARKFORGE WECHAT: ${creator.wechatId || creator.name}`, { width: 240, margin: 1, color: { dark: '#1a1a1a', light: '#f2f0e8' } }).then(setQr).catch(() => setQr(''))
+    if (!creator.wechatId) { setQr(''); return }
+    QRCode.toDataURL(`ARKFORGE WECHAT: ${creator.wechatId}`, { width: 240, margin: 1, color: { dark: '#1a1a1a', light: '#f2f0e8' } }).then(setQr).catch(() => setQr(''))
   }, [creator])
   const projects = useMemo(() => {
     if (!creator || !data) return []
@@ -23,6 +24,7 @@ export default function CreatorDialog() {
     toast.success(`${label}已复制`)
   }
   const socials = [
+    { label: 'MakerWorld', url: creator.makerworldUrl, icon: Box },
     { label: '小红书', url: creator.xhsUrl, icon: BookOpen },
     { label: '抖音', url: creator.douyinUrl, icon: Play },
     { label: 'B 站', url: creator.bilibiliUrl, icon: AtSign },
@@ -42,9 +44,9 @@ export default function CreatorDialog() {
         <div className="creator-contact">
           <div className="wechat-block">
             <div className="qr-frame">{qr ? <img src={qr} alt={`${creator.name}的微信二维码`} /> : <MessageSquare size={36} />}</div>
-            <div><strong>微信联系</strong><span>{creator.wechatId || '扫码添加创作者'}</span><small>二维码由公开联系方式生成</small></div>
+            <div><strong>微信联系</strong><span>{creator.wechatId || '未公开'}</span><small>{qr ? '二维码由公开联系方式生成' : '创作者可在后台上传微信二维码'}</small></div>
           </div>
-          <button className="qq-row" onClick={() => copy(creator.qq || '未填写', 'QQ 号')}><span>QQ 号</span><strong>{creator.qq || '未填写'}</strong><Copy size={15} /></button>
+          <button className="qq-row" onClick={() => copy(creator.qq, 'QQ 号')} disabled={!creator.qq}><span>QQ 号</span><strong>{creator.qq || '未公开'}</strong><Copy size={15} /></button>
           <div className="maker-project-list">
             <h3>公开项目 <span>{projects.length}</span></h3>
             {projects.length ? projects.slice(0, 5).map(project => (

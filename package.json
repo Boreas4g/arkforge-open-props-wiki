@@ -9,7 +9,9 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "data:prts": "python3 scripts/fetch_prts.py"
+    "data:prts": "python3 scripts/fetch_prts.py",
+    "data:boreas:map": "python3 scripts/build_boreas_import.py",
+    "data:boreas:apply": "node scripts/apply_boreas.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

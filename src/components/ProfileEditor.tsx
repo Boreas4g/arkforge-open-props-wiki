@@ -6,12 +6,12 @@ import { api, json } from '@/lib/api'
 import type { Creator } from '@/types'
 
 export default function ProfileEditor({ open, onClose, creator, adminMode, onSaved }: { open: boolean; onClose: () => void; creator: Creator | null; adminMode: boolean; onSaved: () => Promise<void> }) {
-  const [form, setForm] = useState({ name: '', bio: '', avatar: '', xhsUrl: '', douyinUrl: '', bilibiliUrl: '', wechatId: '', wechatQr: '', qq: '' })
+  const [form, setForm] = useState({ name: '', bio: '', avatar: '', xhsUrl: '', douyinUrl: '', bilibiliUrl: '', makerworldUrl: '', wechatId: '', wechatQr: '', qq: '' })
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   useEffect(() => {
     if (creator && open) {
-      setForm({ name: creator.name, bio: creator.bio, avatar: creator.avatar, xhsUrl: creator.xhsUrl, douyinUrl: creator.douyinUrl, bilibiliUrl: creator.bilibiliUrl, wechatId: creator.wechatId, wechatQr: creator.wechatQr, qq: creator.qq })
+      setForm({ name: creator.name, bio: creator.bio, avatar: creator.avatar, xhsUrl: creator.xhsUrl, douyinUrl: creator.douyinUrl, bilibiliUrl: creator.bilibiliUrl, makerworldUrl: creator.makerworldUrl, wechatId: creator.wechatId, wechatQr: creator.wechatQr, qq: creator.qq })
       setError('')
     }
   }, [creator, open])
@@ -43,13 +43,14 @@ export default function ProfileEditor({ open, onClose, creator, adminMode, onSav
       <form className="profile-editor" onSubmit={submit}>
         <div className="profile-image-fields">
           <label className="image-uploader"><img src={form.avatar} alt="创作者头像预览" /><span><Upload size={15} /> 上传头像</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload('avatar')} /></label>
-          <label className="image-uploader qr-uploader">{form.wechatQr ? <img src={form.wechatQr} alt="微信二维码预览" /> : <div className="qr-placeholder">未上传二维码<small>前台将根据微信号自动生成</small></div>}<span><Upload size={15} /> 上传微信二维码</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload('wechatQr')} /></label>
+          <label className="image-uploader qr-uploader">{form.wechatQr ? <img src={form.wechatQr} alt="微信二维码预览" /> : <div className="qr-placeholder">未上传二维码<small>填写微信号时可自动生成</small></div>}<span><Upload size={15} /> 上传微信二维码</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload('wechatQr')} /></label>
         </div>
         <div className="form-stack">
           <div className="form-grid-2"><label>创作者名称<input value={form.name} onChange={e => set('name', e.target.value)} minLength={2} required /></label><label>QQ 号<input value={form.qq} onChange={e => set('qq', e.target.value)} placeholder="用于前台复制联系" /></label></div>
           <label>个人介绍<textarea value={form.bio} onChange={e => set('bio', e.target.value)} rows={3} placeholder="擅长方向、制作理念与开源约定…" /></label>
           <div className="form-grid-2"><label>小红书链接<input type="url" value={form.xhsUrl} onChange={e => set('xhsUrl', e.target.value)} placeholder="https://www.xiaohongshu.com/…" /></label><label>抖音链接<input type="url" value={form.douyinUrl} onChange={e => set('douyinUrl', e.target.value)} placeholder="https://www.douyin.com/…" /></label></div>
-          <div className="form-grid-2"><label>B 站链接<input type="url" value={form.bilibiliUrl} onChange={e => set('bilibiliUrl', e.target.value)} placeholder="https://space.bilibili.com/…" /></label><label>微信号<input value={form.wechatId} onChange={e => set('wechatId', e.target.value)} placeholder="用于生成联系二维码" /></label></div>
+          <div className="form-grid-2"><label>B 站链接<input type="url" value={form.bilibiliUrl} onChange={e => set('bilibiliUrl', e.target.value)} placeholder="https://space.bilibili.com/…" /></label><label>MakerWorld 链接<input type="url" value={form.makerworldUrl} onChange={e => set('makerworldUrl', e.target.value)} placeholder="https://makerworld.com.cn/…" /></label></div>
+          <label>微信号<input value={form.wechatId} onChange={e => set('wechatId', e.target.value)} placeholder="填写后可生成联系二维码；留空则显示未公开" /></label>
           {error && <div className="form-error" role="alert">{error}</div>}
           <div className="form-actions"><button type="button" className="button secondary" onClick={onClose}>取消</button><button className="button primary" disabled={pending}>{pending ? '正在保存…' : '保存并公开'}</button></div>
         </div>

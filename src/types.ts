@@ -52,6 +52,7 @@ export interface Creator {
   xhsUrl: string
   douyinUrl: string
   bilibiliUrl: string
+  makerworldUrl: string
   wechatQr: string
   wechatId: string
   qq: string
