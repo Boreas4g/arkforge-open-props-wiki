@@ -140,8 +140,8 @@ function bootstrapData(visitorKey = '') {
       completion: opSkins.length ? Math.round(openSkins / opSkins.length * 100) : 0, wishCount,
     }
   }).sort((a, b) => b.projectCount - a.projectCount || b.completion - a.completion || a.name.localeCompare(b.name, 'zh-CN'))
-  const derivativeIds = new Set(['related-protocol', 'related-originium-slug', 'related-dragon-bubble'])
-  const derivativeOrder = ['related-protocol', 'related-originium-slug', 'related-dragon-bubble']
+  const derivativeIds = new Set(['related-protocol', 'related-originium-slug', 'related-dragon-bubble', 'related-orundum', 'related-tianshiyi', 'related-contingency', 'related-hypergryph', 'related-rhodes-island'])
+  const derivativeOrder = ['related-protocol', 'related-originium-slug', 'related-dragon-bubble', 'related-orundum', 'related-tianshiyi', 'related-contingency', 'related-hypergryph', 'related-rhodes-island']
   const archiveOperators = operatorDtos.filter(operator => !derivativeIds.has(operator.id))
   const derivatives = derivativeOrder.map(id => operatorDtos.find(operator => operator.id === id)).filter(Boolean)
   return {

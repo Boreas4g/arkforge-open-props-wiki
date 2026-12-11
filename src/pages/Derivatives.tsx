@@ -10,7 +10,7 @@ export default function Derivatives() {
     <div className="page-pad derivatives-page">
       <section className="page-heading split-heading">
         <div><div className="section-code">DERIVATIVE ARCHIVE / 衍生档案</div><h1>不止于干员，创作仍在延伸<span>。</span></h1><p>这里收录游戏机制、场景物件与衍生创作，不再混入干员原皮和皮肤。点击条目可查看对应开源项目。</p></div>
-        <div className="heading-note">当前独立大类：卫戍协议、高能源石虫、龙泡泡。<br />后续衍生内容也会归入这里，而不是伪装成干员。</div>
+        <div className="heading-note">当前 {derivatives.length} 个衍生类别：{derivatives.map(item => item.name).join('、')}。<br />后续衍生内容也会归入这里，而不是伪装成干员。</div>
       </section>
       <div className="derivative-stats">
         <div><Shapes size={18} /><strong>{derivatives.length}</strong><span>衍生类别</span></div>
