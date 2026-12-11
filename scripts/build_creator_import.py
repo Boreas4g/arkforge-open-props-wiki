@@ -183,6 +183,8 @@ for source_path in sorted(IMPORT.glob('*.json')):
     for item in source['hits']:
         if item['id'] in excluded or '终末地' in item['title']:
             continue
+        if '精二' in norm(item['title']) or '精英化' in norm(item['title']):
+            continue
         if item['id'] in related:
             op_id, op_name, profession = related[item['id']]
             operator = {

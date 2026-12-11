@@ -27,28 +27,28 @@ FEATURED = [
     "维什戴尔", "重岳", "塑心", "流明", "玛恩纳", "令", "年", "夕",
 ]
 SKIN_NAMES = {
-    "能天使": ["原皮", "精英化Ⅱ", "野地秘行", "城市骑手"],
-    "德克萨斯": ["原皮", "精英化Ⅱ", "寒冬信使", "意志"],
-    "W": ["原皮", "精英化Ⅱ", "恍惚"],
-    "凯尔希": ["原皮", "精英化Ⅱ", "残余"],
-    "斯卡蒂": ["原皮", "精英化Ⅱ", "驭浪 WR04"],
-    "陈": ["原皮", "精英化Ⅱ", "岁红霞"],
-    "银灰": ["原皮", "精英化Ⅱ", "约克的寒风", "探寻者 SKm01"],
-    "塞雷娅": ["原皮", "精英化Ⅱ", "铁律"],
-    "棘刺": ["原皮", "精英化Ⅱ", "惬意"],
-    "史尔特尔": ["原皮", "精英化Ⅱ", "自由//失效", "缤纷奇境 CW03"],
-    "拉普兰德": ["原皮", "精英化Ⅱ", "典雅噩兆"],
-    "泥岩": ["原皮", "精英化Ⅱ", "静谧午夜 DN06", "黑曜石"],
-    "澄闪": ["原皮", "精英化Ⅱ", "喜夜侍者"],
-    "缪尔赛思": ["原皮", "精英化Ⅱ", "新枝"],
-    "逻各斯": ["原皮", "精英化Ⅱ", "辉煌的静谧"],
-    "重岳": ["原皮", "精英化Ⅱ", "何处栖"],
-    "塑心": ["原皮", "精英化Ⅱ", "无我唯识"],
-    "流明": ["原皮", "精英化Ⅱ", "灿海浮梦"],
-    "玛恩纳": ["原皮", "精英化Ⅱ", "远路"],
-    "令": ["原皮", "精英化Ⅱ", "濯缨"],
-    "年": ["原皮", "精英化Ⅱ", "乐逍遥"],
-    "夕": ["原皮", "精英化Ⅱ", "染尘烟"],
+    "能天使": ["原皮", "野地秘行", "城市骑手"],
+    "德克萨斯": ["原皮", "寒冬信使", "意志"],
+    "W": ["原皮", "恍惚"],
+    "凯尔希": ["原皮", "残余"],
+    "斯卡蒂": ["原皮", "驭浪 WR04"],
+    "陈": ["原皮", "岁红霞"],
+    "银灰": ["原皮", "约克的寒风", "探寻者 SKm01"],
+    "塞雷娅": ["原皮", "铁律"],
+    "棘刺": ["原皮", "惬意"],
+    "史尔特尔": ["原皮", "自由//失效", "缤纷奇境 CW03"],
+    "拉普兰德": ["原皮", "典雅噩兆"],
+    "泥岩": ["原皮", "静谧午夜 DN06", "黑曜石"],
+    "澄闪": ["原皮", "喜夜侍者"],
+    "缪尔赛思": ["原皮", "新枝"],
+    "逻各斯": ["原皮", "辉煌的静谧"],
+    "重岳": ["原皮", "何处栖"],
+    "塑心": ["原皮", "无我唯识"],
+    "流明": ["原皮", "灿海浮梦"],
+    "玛恩纳": ["原皮", "远路"],
+    "令": ["原皮", "濯缨"],
+    "年": ["原皮", "乐逍遥"],
+    "夕": ["原皮", "染尘烟"],
 }
 
 
@@ -132,14 +132,13 @@ def main() -> None:
     standing_titles = []
     for row in featured_rows:
         standing_titles.append(f"文件:立绘_{row['name']}_1.png")
-        standing_titles.append(f"文件:立绘_{row['name']}_2.png")
         for index in range(1, 4):
             standing_titles.append(f"文件:立绘_{row['name']}_skin{index}.png")
     standings = api_query(standing_titles, 1000)
     for row in featured_rows:
         skins = []
-        variants = [("1", "原皮"), ("2", "精英化Ⅱ")]
-        extra_names = SKIN_NAMES.get(row["name"], [])[2:]
+        variants = [("1", "原皮")]
+        extra_names = SKIN_NAMES.get(row["name"], [])[1:]
         variants.extend((f"skin{i + 1}", name) for i, name in enumerate(extra_names))
         for suffix, skin_name in variants:
             key = f"文件:立绘_{row['name']}_{suffix}.png"
@@ -154,15 +153,15 @@ def main() -> None:
             jobs.append((info["url"], SKINS / f"{skin_id}.png"))
         row["skins"] = skins
 
-    # Non-featured operators still receive original and Elite 2 artwork URLs from PRTS.
+    # Non-featured operators receive original artwork URLs only; Elite 2 is intentionally excluded.
     other_rows = [row for row in rows if row["name"] not in FEATURED]
     other_titles = []
     for row in other_rows:
-        other_titles.extend([f"文件:立绘_{row['name']}_1.png", f"文件:立绘_{row['name']}_2.png"])
+        other_titles.append(f"文件:立绘_{row['name']}_1.png")
     other_standings = api_query(other_titles, 900)
     for row in other_rows:
         skins = []
-        for suffix, skin_name in (("1", "原皮"), ("2", "精英化Ⅱ")):
+        for suffix, skin_name in (("1", "原皮"),):
             key = f"文件:立绘_{row['name']}_{suffix}.png"
             info = other_standings.get(key)
             if info:

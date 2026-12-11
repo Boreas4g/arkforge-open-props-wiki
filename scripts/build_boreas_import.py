@@ -156,6 +156,8 @@ mapped = []
 for item in source['hits']:
     if '明日方舟' not in item['title'] or '终末地' in item['title']:
         continue
+    if '精二' in norm(item['title']) or '精英化' in norm(item['title']):
+        continue
     if item['id'] == 3043017:
         operator = {
             'id': 'related-jun', 'name': '均', 'nameEn': 'Jun · Related Character',
@@ -178,8 +180,8 @@ for item in source['hits']:
         'skin': {'id': skin['id'], 'name': skin['name'], 'image': skin['image'], 'sourceUrl': skin.get('sourceUrl') or skin.get('source') or item['url']},
     })
 
-if len(mapped) != 111:
-    raise RuntimeError(f'Expected 111 Arknights works, got {len(mapped)}')
+if len(mapped) != 110:
+    raise RuntimeError(f'Expected 110 Arknights works, got {len(mapped)}')
 output = {'creator': source['profile'], 'works': mapped}
 (DATA / 'boreas-props-mapped.json').write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding='utf-8')
 print('match types', Counter(item['matchType'] for item in mapped))

@@ -11,7 +11,7 @@
 ## Boreas天翼公开作品
 
 - 创作者与 130 件公开上传作品的来源：[Boreas天翼的 MakerWorld 主页](https://makerworld.com.cn/zh/@user_69158104/upload)。
-- 本项目只收录其中 111 件明日方舟本作作品；9 件终末地和 10 件其他作品未纳入干员库。
+- 本项目只收录其中 110 件明日方舟本作作品；9 件终末地和 10 件其他作品未纳入干员库，精英化Ⅱ内容已移除。
 - 每件道具只保存标题、原始链接、公开许可证和匹配信息，不托管 MakerWorld 模型文件。许可证以每个原始作品页面为准。
 - 创作者头像来自该 MakerWorld 公开账号，保存在 `public/creators/boreas-tianyi.webp`。
 - [小红书主页](https://www.xiaohongshu.com/user/profile/61a97ea8000000001000fb41)作为创作者社交链接保留。
@@ -22,7 +22,7 @@
 
 - [AAA罗德岛工程部](https://makerworld.com.cn/zh/@user_68350038)：11 件公开上传作品，收录 6 件明日方舟作品。
 - [三色煤球](https://makerworld.com.cn/zh/@Tricolor)：26 件公开上传作品，收录 23 件明日方舟作品。
-- [FOXuu](https://makerworld.com.cn/zh/@user_2076603433)：33 件公开上传作品，收录 28 件明日方舟作品。
+- [FOXuu](https://makerworld.com.cn/zh/@user_2076603433)：33 件公开上传作品，收录 27 件明日方舟作品。
 - [茗凇雨寂laxtion](https://makerworld.com.cn/zh/@laxtion26710)：2 件公开上传作品，全部收录。
 - 四位创作者的公开头像、简介、作品链接与许可证来自各自 MakerWorld 主页；快照与匹配结果位于 `server/data/creator-imports/`。
 - 卫戍协议物品、特雷西斯、阿丽娜、Touch、高能源石虫、龙泡泡和文明的存续作为相关角色／道具档案收录。

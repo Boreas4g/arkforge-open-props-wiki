@@ -11,7 +11,7 @@ const DEMO_PASSWORD = 'Arkforge2026!'
 export function replaceDemoWithBoreas(db, hashPassword) {
   const sourcePath = path.join(here, 'data', 'boreas-props-mapped.json')
   const source = JSON.parse(fs.readFileSync(sourcePath, 'utf8'))
-  if (!Array.isArray(source.works) || source.works.length !== 111) throw new Error('Boreas import must contain exactly 111 verified works')
+  if (!Array.isArray(source.works) || source.works.length !== 110) throw new Error('Boreas import must contain exactly 110 verified works')
   const result = db.transaction(() => {
     db.prepare('DELETE FROM props').run()
     db.prepare('DELETE FROM wishes').run()
