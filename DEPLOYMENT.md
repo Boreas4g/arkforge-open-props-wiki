@@ -1,0 +1,56 @@
+# 部署与版本管理
+
+## 版本约定
+
+- 分支：`main` 保持可部署；功能开发在 `feat/*`，自测通过后合入 `main`。
+- 标签：每次上线打 tag，格式 `vMAJOR.MINOR.PATCH`（当前 `v0.2.1`）。
+- 每个版本必须记录：commit SHA、构建时间、构建产物校验和、数据库备份路径。
+
+## 服务器目录约定
+
+服务器（测试机 `43.143.97.27`）上：
+
+```
+/opt/arkforge/
+  dist/                     # 当前生效的前端静态文件
+  server/                   # 后端代码（本阶段不改）
+  data/arkforge.db          # SQLite 数据库（WAL）
+  releases/
+    <UTC时间>-<短SHA>/
+      dist.tar.gz           # 本次发布的前端产物
+      dist-before.tar.gz    # 发布前的旧 dist（一键回退用）
+      db-before/            # 发布前的数据库备份（stop 服务后复制）
+      REVISION              # commit / tag / 构建时间 / 操作者
+```
+
+## 发布流程
+
+1. 本地：`npm run build` + `npm run lint`，均无 error。
+2. 提交并打 tag，推送 `main` 与 tag。
+3. 上传 `dist` 到服务器临时目录。
+4. 服务器：`systemctl stop arkforge`；建立 release 目录；备份旧 dist 与数据库；替换 dist；`systemctl start arkforge`。
+5. 验证：首页、`/api/bootstrap`、`/api/auth/me`、移动端首页、详情弹窗、工单页。
+6. 记录 REVISION，并把结果写回本文件下方的“发布记录”。
+
+## 回退
+
+```bash
+# 在服务器上执行
+cd /opt/arkforge
+systemctl stop arkforge
+rm -rf dist
+mkdir dist
+tar xzf releases/<目标release>/dist-before.tar.gz -C .
+# 若数据库也需要回退：
+# cp releases/<目标release>/db-before/arkforge.db* data/
+systemctl start arkforge
+curl -sSI http://127.0.0.1/ | head -1
+```
+
+任何对数据库的变更都必须遵循“先备份、再变更、可回滚”，迁移脚本与代码同版本提交。
+
+## 发布记录
+
+| 版本 | 时间 | Commit | 内容 |
+| --- | --- | --- | --- |
+| v0.2.1 | 2026-12-12 | 待填 | 前端 v2.1 蓝色主题、档案卡、常驻工具箱、工单中心、性能与可访问性修正 |

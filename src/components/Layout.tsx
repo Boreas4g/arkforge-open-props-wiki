@@ -1,24 +1,48 @@
-import { NavLink, Outlet, useNavigate } from 'react-router'
-import { ArrowUpRight, Bell, Boxes, Users, HeartHandshake, Images, LayoutDashboard, LogOut, LogIn, Shapes, Sparkles } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { ArrowUpRight, Bell, Boxes, Users, HeartHandshake, Images, LayoutDashboard, LogOut, LogIn, Shapes, Sparkles, MessagesSquare, Wrench } from 'lucide-react'
 import { toast } from 'sonner'
 import Logo from './Logo'
 import AuthDialog from './AuthDialog'
 import OperatorDialog from './OperatorDialog'
 import CreatorDialog from './CreatorDialog'
+import Backdrop from './Backdrop'
+import Toolbox from './Toolbox'
 import { logoutRequest, useApp } from '@/context/AppContext'
 
-const navItems = [
+const mainNav = [
   { to: '/', label: '干员图鉴', en: 'ARCHIVE', icon: Boxes, end: true },
   { to: '/derivatives', label: '衍生品', en: 'DERIVATIVES', icon: Shapes },
+  { to: '/photos', label: '返图专区', en: 'COMMUNITY', icon: Images },
   { to: '/creators', label: '创作者', en: 'MAKERS', icon: Users },
   { to: '/wishes', label: '许愿清单', en: 'WISHES', icon: HeartHandshake },
-  { to: '/photos', label: '返图专区', en: 'COMMUNITY', icon: Images },
+]
+const utilityNav = [
+  { to: '/inbox', label: '工单中心', en: 'TICKETS', icon: MessagesSquare },
   { to: '/studio', label: '工作台', en: 'WORKSPACE', icon: LayoutDashboard },
 ]
 
 export default function Layout() {
   const { data, user, setUser, setAuthOpen, unreadCount, refresh } = useApp()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [toolboxOpen, setToolboxOpen] = useState(false)
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [location.pathname])
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable) return
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (event.key.toLowerCase() === 't') { event.preventDefault(); setToolboxOpen(open => !open) }
+    }
+    window.addEventListener('keydown', listener)
+    return () => window.removeEventListener('keydown', listener)
+  }, [])
+
   const logout = async () => {
     try {
       await logoutRequest()
@@ -28,16 +52,26 @@ export default function Layout() {
       navigate('/')
     } catch (err) { toast.error(err instanceof Error ? err.message : '退出登录失败，请重试') }
   }
+
   return (
     <div className="app-shell">
+      <Backdrop />
       <aside className="sidebar">
         <Logo />
         <div className="sidebar-caption">OPEN PROP DATABASE<br />RHODES ISLAND / CN</div>
         <nav className="side-nav" aria-label="主导航">
-          {navItems.map(({ to, label, en, icon: Icon, end }) => (
+          {mainNav.map(({ to, label, en, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => isActive ? 'active' : ''}>
               <Icon size={18} strokeWidth={1.7} />
               <span>{label}<small>{en}</small></span>
+            </NavLink>
+          ))}
+          <div className="side-nav-divider" />
+          {utilityNav.map(({ to, label, en, icon: Icon }) => (
+            <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'active' : ''}>
+              <Icon size={18} strokeWidth={1.7} />
+              <span>{label}<small>{en}</small></span>
+              {to === '/inbox' && unreadCount > 0 && <i className="nav-badge">{unreadCount > 99 ? '99+' : unreadCount}</i>}
             </NavLink>
           ))}
         </nav>
@@ -47,7 +81,7 @@ export default function Layout() {
           <div><i style={{ width: `${Math.min(100, (data?.stats.projects || 0) / 1.2)}%` }} /></div>
           <small>每一份图纸，都让下一次创作更容易。</small>
         </div>
-        <div className="sidebar-foot">PROTOTYPE / V0.1<br />NOT AFFILIATED WITH HYPGRYPH</div>
+        <div className="sidebar-foot">PROTOTYPE / V0.2<br />NOT AFFILIATED WITH HYPGRYPH</div>
       </aside>
 
       <div className="main-column">
@@ -56,7 +90,10 @@ export default function Layout() {
           <div className="system-status"><i /> BABELHUB SYSTEM <span>/</span> 数据已同步</div>
           <div className="top-actions">
             <a className="oshi-link" href="/oshi/" target="_blank" rel="noreferrer" title="在新窗口打开我推的明日方舟干员"><Sparkles size={16} /><span className="oshi-link-full">我推的明日方舟干员</span><span className="oshi-link-compact">我推的干员</span><ArrowUpRight size={13} /></a>
-            <NavLink to="/inbox" className={({ isActive }) => `inbox-link ${isActive ? 'active' : ''}`} aria-label={`站内信，${unreadCount} 条未读`}><Bell size={19} />{unreadCount > 0 && <span>{unreadCount > 99 ? '99+' : unreadCount}</span>}</NavLink>
+            <button className={`toolbox-trigger ${toolboxOpen ? 'active' : ''}`} onClick={() => setToolboxOpen(open => !open)} aria-expanded={toolboxOpen} aria-controls="babel-toolbox">
+              <Wrench size={16} /><span>工具箱</span><kbd>T</kbd>
+            </button>
+            <NavLink to="/inbox" className={({ isActive }) => `inbox-link ${isActive ? 'active' : ''}`} aria-label={`工单中心，${unreadCount} 条未读`}><Bell size={19} />{unreadCount > 0 && <span>{unreadCount > 99 ? '99+' : unreadCount}</span>}</NavLink>
             {user ? (
               <div className="user-chip">
                 <button className="user-name" onClick={() => user.role === 'user' ? toast.info(`欢迎，${user.displayName}`) : navigate('/studio')}><span>{user.displayName}</span><small>{user.activeRole === 'admin' ? '管理员' : user.activeRole === 'creator' ? '创作者' : '博士'}</small></button>
@@ -73,11 +110,12 @@ export default function Layout() {
       </div>
 
       <nav className="mobile-nav" aria-label="移动端导航">
-        {navItems.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end}><Icon size={20} /><span>{label}</span></NavLink>)}
+        {mainNav.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end}><Icon size={20} /><span>{label}</span></NavLink>)}
       </nav>
       <AuthDialog />
       <OperatorDialog />
       <CreatorDialog />
+      <Toolbox open={toolboxOpen} onClose={() => setToolboxOpen(false)} />
     </div>
   )
 }

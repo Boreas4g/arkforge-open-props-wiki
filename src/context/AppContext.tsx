@@ -59,7 +59,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     refresh()
     api<User | null>('/auth/me').then(setUser).catch(() => setUser(null))
   }, [refresh])
-  useEffect(() => { refreshInbox(); refresh() }, [refreshInbox, refresh, user?.id, user?.activeRole])
+  useEffect(() => { refreshInbox() }, [refreshInbox, user?.id, user?.activeRole])
 
   const toggleWish = useCallback(async (skinId: string) => {
     if (!data) return
