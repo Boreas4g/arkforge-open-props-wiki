@@ -152,6 +152,15 @@ related = {
     2470756: ('related-originium-slug', '高能源石虫', '相关生物'),
     478685: ('related-dragon-bubble', '龙泡泡', '游戏道具'),
     1283335: ('related-civilization', '文明的存续', '游戏道具'),
+    2831610: ('related-protocol', '卫戍协议', '游戏道具'),
+    2827265: ('related-tianshiyi', '天师仪', '游戏道具'),
+    1060588: ('related-tianshiyi', '天师仪', '游戏道具'),
+    1831948: ('related-yi', '易', '相关角色'),
+    1433004: ('related-orundum', '合成玉', '游戏道具'),
+    1098102: ('related-orundum', '合成玉', '游戏道具'),
+    1429866: ('related-contingency', '危机合约', '游戏道具'),
+    1060618: ('related-hypergryph', '海猫', '游戏道具'),
+    1060605: ('related-rhodes-island', '罗德岛', '游戏道具'),
 }
 excluded = {2939382}
 profiles = []

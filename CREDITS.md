@@ -24,8 +24,9 @@
 - [三色煤球](https://makerworld.com.cn/zh/@Tricolor)：26 件公开上传作品，收录 23 件明日方舟作品。
 - [FOXuu](https://makerworld.com.cn/zh/@user_2076603433)：33 件公开上传作品，收录 27 件明日方舟作品。
 - [茗凇雨寂laxtion](https://makerworld.com.cn/zh/@laxtion26710)：2 件公开上传作品，全部收录。
-- 四位创作者的公开头像、简介、作品链接与许可证来自各自 MakerWorld 主页；快照与匹配结果位于 `server/data/creator-imports/`。
-- 卫戍协议物品、特雷西斯、阿丽娜、Touch、高能源石虫、龙泡泡和文明的存续作为相关角色／道具档案收录。
+- [夕瓜](https://makerworld.com.cn/zh/@RL.Saria.CN/upload)：20 件公开上传作品，收录 15 件明日方舟作品。
+- 五位创作者的公开头像、简介、作品链接与许可证来自各自 MakerWorld 主页；快照与匹配结果位于 `server/data/creator-imports/`。
+- 卫戍协议物品、特雷西斯、阿丽娜、Touch、高能源石虫、龙泡泡、文明的存续、合成玉、天师仪、危机合约、海猫、罗德岛与角色易的相关内容作为相关角色／道具档案收录。
 
 ## 其他
 

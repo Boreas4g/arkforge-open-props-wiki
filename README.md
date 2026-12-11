@@ -32,9 +32,9 @@ NODE_ENV=production API_PORT=7102 node server/index.js
 
 ## 当前真实数据
 
-- 451 个干员／相关角色／道具档案条目，991 个形态：443 个原皮、PRTS 时装回廊全部 536 款皮肤，以及 12 个相关／标题形态；不收录精英化Ⅱ。
+- 457 个干员／相关角色／道具档案条目，997 个形态：443 个原皮、PRTS 时装回廊全部 536 款皮肤，以及 18 个相关／标题形态；不收录精英化Ⅱ。
 - Boreas天翼 MakerWorld 主页共读取 130 件公开上传作品，其中 110 件明日方舟本作作品已入库；9 件终末地和 10 件其他作品未纳入。
-- 另外四位 MakerWorld 创作者共有 58 件明日方舟作品入库，当前合计 168 件真实作品、5 位创作者。
+- 另外五位 MakerWorld 创作者共有 73 件明日方舟作品入库，当前合计 183 件真实作品、6 位创作者。
 - 40 件精确匹配 PRTS 皮肤，其他作品按原皮、音律、夏卉或合作款匹配；4 件无法确认皮肤的作品明确标注“待核对”。
 - 演示道具、虚拟许愿和预设创作者已清空，只保留真实创作者、真实作品链接及登录账号。
 
@@ -59,8 +59,8 @@ NODE_ENV=production API_PORT=7102 node server/index.js
 - `server/data/prts-skins-gallery.json`：PRTS 时装回廊的皮肤名称、系列和立绘索引。
 - `server/data/boreas-makerworld.json`：2026-12-11 通过公开 MakerWorld 主页会话导出的完整 130 件作品快照。
 - `scripts/build_boreas_import.py`：匹配 Boreas天翼作品、干员与皮肤，并生成 `server/data/boreas-props-mapped.json`。
-- `server/data/creator-imports/`：另外四位创作者的公开档案、作品快照和匹配结果。
-- `scripts/build_creator_import.py`：匹配另外四位创作者作品并下载公开头像与皮肤。
+- `server/data/creator-imports/`：另外五位创作者的公开档案、作品快照和匹配结果。
+- `scripts/build_creator_import.py`：匹配另外五位创作者作品并下载公开头像与皮肤。
 - `server/creator-import.js`：以 MakerWorld 作品 ID 幂等导入公开作品，避免重复。
 - `server/boreas-seed.js`：清空预设业务数据并导入 Boreas天翼真实作品；新数据库也会自动使用这套种子。
 

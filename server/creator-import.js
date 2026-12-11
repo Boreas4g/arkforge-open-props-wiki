@@ -47,7 +47,7 @@ export function importPublicCreators(db) {
 
 export function applyAccountCredentials(db, accounts, hashPassword) {
   const result = db.transaction(() => {
-    db.prepare('UPDATE users SET is_super=0').run()
+    if (accounts.some(account => account.isSuper)) db.prepare('UPDATE users SET is_super=0').run()
     const applied = []
     for (const account of accounts) {
       const creator = account.creatorUid ? db.prepare('SELECT id FROM creators WHERE platform_uid=?').get(String(account.creatorUid)) : null
