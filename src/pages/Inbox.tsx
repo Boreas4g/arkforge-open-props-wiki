@@ -5,17 +5,21 @@ import { api, json } from '@/lib/api'
 import { useApp } from '@/context/AppContext'
 import type { AppNotification, ProjectTicket } from '@/types'
 import { formatTime } from '@/lib/format'
-import TicketThread from '@/components/TicketThread'
+import TicketThread, { ReplyForm } from '@/components/TicketThread'
+import Modal from '@/components/Modal'
 
 const icons: Record<string, typeof Bell> = { 'wish-open': PackageOpen, 'ticket-new': MessagesSquare, 'ticket-reply': MessagesSquare, 'photo-approved': Image, 'photo-rejected': Image }
 
 export default function Inbox() {
-  const { openOperator, unreadCount, refreshInbox, refresh } = useApp()
+  const { user, openOperator, unreadCount, refreshInbox, refresh } = useApp()
   const [tab, setTab] = useState<'notifications' | 'tickets'>('notifications')
   const [notifications, setNotifications] = useState<AppNotification[]>([])
   const [tickets, setTickets] = useState<ProjectTicket[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [activeTicket, setActiveTicket] = useState<ProjectTicket | null>(null)
+  const [reply, setReply] = useState('')
+  const [replying, setReplying] = useState(false)
 
   const load = useCallback(async () => {
     setError('')
@@ -38,8 +42,24 @@ export default function Inbox() {
       try { await api(`/notifications/${notification.id}/read`, json('POST', {})); await refreshInbox() }
       catch { toast.error('标记已读失败，请稍后重试'); await load() }
     }
-    if (notification.ticketId) setTab('tickets')
+    if (notification.type === 'ticket-new' && user?.role !== 'user' && notification.ticketId) {
+      try {
+        setActiveTicket(await api<ProjectTicket>(`/studio/tickets/${notification.ticketId}`))
+        setReply('')
+      } catch (err) { toast.error(err instanceof Error ? err.message : '工单读取失败') }
+    } else if (notification.ticketId) setTab('tickets')
     else if (notification.operatorId) { await refresh(); openOperator(notification.operatorId) }
+  }
+  const sendReply = async () => {
+    if (!activeTicket || reply.trim().length < 2) return
+    setReplying(true)
+    try {
+      await api(`/studio/tickets/${activeTicket.id}/replies`, json('POST', { message: reply }))
+      toast.success('回复已发送给提交人')
+      setActiveTicket(null)
+      await Promise.all([load(), refreshInbox()])
+    } catch (err) { toast.error(err instanceof Error ? err.message : '回复失败') }
+    finally { setReplying(false) }
   }
   const readAll = async () => {
     try {
@@ -67,6 +87,9 @@ export default function Inbox() {
           return <button className={`inbox-item ${notification.readAt ? '' : 'unread'}`} key={notification.id} onClick={() => void openNotification(notification)}><span className="inbox-icon"><Icon size={21} /></span><span className="inbox-copy"><span><strong>{notification.title}</strong><time>{formatTime(notification.createdAt)}</time></span><p>{notification.body}</p><small>{notification.ticketId ? '查看工单与回复' : notification.operatorId ? '查看对应档案' : '点击标记已读'}</small></span>{!notification.readAt && <i aria-label="未读" />}</button>
         })}</div> : <div className="page-empty"><HeartHandshake size={40} strokeWidth={1.2} /><h2>这里暂时很安静</h2><p>许愿的形态开源、返图完成审核或工单收到回复时，站内信会第一时间告诉你。</p></div>
       ) : tickets.length ? <div className="ticket-list">{tickets.map(ticket => <TicketThread key={ticket.id} ticket={ticket} onOpenOperator={openOperator} />)}</div> : <div className="page-empty"><MessagesSquare size={40} strokeWidth={1.2} /><h2>还没有项目工单</h2><p>在干员图鉴中打开一个开源项目，点击“反馈”即可向创作者描述问题。</p></div>}
+      <Modal open={Boolean(activeTicket)} onClose={() => setActiveTicket(null)} title={`处理工单 #${activeTicket?.id || ''}`} description="CREATOR SUPPORT / 回复将通知提交人" size="md">
+        {activeTicket && <div className="inbox-ticket-work"><TicketThread ticket={activeTicket} onOpenOperator={openOperator} /><ReplyForm value={reply} onChange={setReply} onSubmit={() => void sendReply()} pending={replying} /></div>}
+      </Modal>
     </div>
   )
 }

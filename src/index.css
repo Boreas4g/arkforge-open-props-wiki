@@ -761,3 +761,7 @@ input:focus, textarea:focus { border-color: var(--signal); outline: 0; }
   .mobile-nav a { font-size: 8px; }
   .review-actions .button { padding: 0 10px; }
 }
+
+.inbox-ticket-work { padding: 20px; }
+.inbox-ticket-work > .ticket-thread { padding: 0; background: transparent; border: 0; }
+.inbox-ticket-work > .ticket-reply-form { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
