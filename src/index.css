@@ -45,7 +45,7 @@ img { display: block; max-width: 100%; }
 .site-footer a { min-height: 44px; display: inline-flex; align-items: center; }
 .brand-mark { width: 37px; height: 37px; fill: none; stroke: var(--signal); stroke-width: 1.7; flex: 0 0 auto; }
 .brand-type { display: flex; flex-direction: column; line-height: 1; }
-.brand-type strong { font-family: var(--font-display); font-size: 21px; letter-spacing: .06em; font-weight: 900; }
+.brand-type strong { font-family: var(--font-display); font-size: 24px; letter-spacing: .06em; font-weight: 900; }
 .brand-type small { max-width: 162px; margin-top: 7px; color: var(--paper-1); font-size: 8px; line-height: 1.45; letter-spacing: .06em; }
 .sidebar-caption { margin: 28px 0 36px; color: var(--paper-1); font-family: var(--font-mono); font-size: 9px; line-height: 1.8; letter-spacing: .12em; }
 .side-nav { display: flex; flex-direction: column; gap: 6px; }
