@@ -138,9 +138,24 @@ export interface CommunityPhoto {
   mime: string
   caption: string
   status: PhotoStatus
+  uploaderId: string
+  uploaderName: string
+  liked: boolean
+  likeCount: number
+  commentCount: number
   createdAt: string
   reviewedAt: string | null
   reviewNote: string
+}
+
+export interface PhotoComment {
+  id: number
+  photoId: number
+  authorId: string
+  authorName: string
+  body: string
+  mine: boolean
+  createdAt: string
 }
 
 export interface TicketReply {

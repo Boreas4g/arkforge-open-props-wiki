@@ -57,6 +57,12 @@ function adoptVisitorData(userId, visitorKey) {
       if (db.prepare('SELECT id FROM wishes WHERE skin_id=? AND user_id=?').get(wish.skin_id, userId)) db.prepare('DELETE FROM wishes WHERE id=?').run(wish.id)
       else db.prepare('UPDATE wishes SET user_id=? WHERE id=?').run(userId, wish.id)
     })
+    const likes = db.prepare('SELECT id,photo_id FROM photo_likes WHERE visitor_key=? AND user_id IS NULL').all(visitorKey)
+    likes.forEach(like => {
+      if (db.prepare('SELECT id FROM photo_likes WHERE photo_id=? AND owner_key=?').get(like.photo_id, `user:${userId}`)) db.prepare('DELETE FROM photo_likes WHERE id=?').run(like.id)
+      else db.prepare('UPDATE photo_likes SET user_id=?,owner_key=? WHERE id=?').run(userId, `user:${userId}`, like.id)
+    })
+    db.prepare('UPDATE photo_comments SET user_id=?,owner_key=? WHERE visitor_key=? AND user_id IS NULL').run(userId, `user:${userId}`, visitorKey)
     for (const table of ['notifications', 'return_photos', 'tickets']) db.prepare(`UPDATE ${table} SET user_id=? WHERE visitor_key=? AND user_id IS NULL`).run(userId, visitorKey)
   })()
 }

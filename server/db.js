@@ -151,6 +151,28 @@ CREATE TABLE IF NOT EXISTS return_photos (
   FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL,
   FOREIGN KEY(reviewer_id) REFERENCES users(id) ON DELETE SET NULL
 );
+CREATE TABLE IF NOT EXISTS photo_likes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  photo_id INTEGER NOT NULL,
+  user_id INTEGER,
+  visitor_key TEXT NOT NULL,
+  owner_key TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(photo_id, owner_key),
+  FOREIGN KEY(photo_id) REFERENCES return_photos(id) ON DELETE CASCADE,
+  FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS photo_comments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  photo_id INTEGER NOT NULL,
+  user_id INTEGER,
+  visitor_key TEXT NOT NULL,
+  owner_key TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(photo_id) REFERENCES return_photos(id) ON DELETE CASCADE,
+  FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
 CREATE TABLE IF NOT EXISTS tickets (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   prop_id INTEGER NOT NULL,
@@ -181,6 +203,9 @@ CREATE INDEX IF NOT EXISTS idx_props_skin ON props(skin_id);
 CREATE INDEX IF NOT EXISTS idx_wishes_skin ON wishes(skin_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_owner ON notifications(visitor_key,user_id,read_at);
 CREATE INDEX IF NOT EXISTS idx_photos_status ON return_photos(status,created_at);
+CREATE INDEX IF NOT EXISTS idx_photo_likes_visitor ON photo_likes(visitor_key);
+CREATE INDEX IF NOT EXISTS idx_photo_comments_photo ON photo_comments(photo_id,id);
+CREATE INDEX IF NOT EXISTS idx_photo_comments_visitor ON photo_comments(visitor_key);
 CREATE INDEX IF NOT EXISTS idx_tickets_creator ON tickets(creator_id,status);
 CREATE INDEX IF NOT EXISTS idx_ticket_replies_ticket ON ticket_replies(ticket_id);
 `)

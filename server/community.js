@@ -22,11 +22,19 @@ function notificationDto(row) {
   return { id: row.id, type: row.type, title: row.title, body: row.body, operatorId: row.operator_id, ticketId: row.ticket_id, createdAt: row.created_at, readAt: row.read_at }
 }
 
+function publicAuthor(userId, displayName, visitorKey) {
+  if (userId && displayName) return { name: displayName, id: `@${displayName}` }
+  const suffix = String(visitorKey || '').replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase() || 'GUEST'
+  return { name: '访客', id: `访客·${suffix}` }
+}
+
 function photoDto(row) {
+  const uploader = publicAuthor(row.user_id, row.uploader_name, row.visitor_key)
   return {
     id: row.id, propId: row.prop_id, title: row.title, operatorId: row.operator_id, operatorName: row.operator_name,
     skinId: row.skin_id, skinName: row.skin_name, creatorId: row.creator_id, creatorName: row.creator_name,
     image: row.image, mime: row.mime, caption: row.caption, status: row.status,
+    uploaderId: uploader.id, uploaderName: uploader.name,
     createdAt: row.created_at, reviewedAt: row.reviewed_at, reviewNote: row.review_note,
   }
 }
@@ -43,15 +51,37 @@ function ticketDto(db, row) {
   }
 }
 
-const photoJoin = `SELECT p.*,pr.title,s.id AS skin_id,s.name AS skin_name,o.id AS operator_id,o.name AS operator_name,c.id AS creator_id,c.name AS creator_name
-  FROM return_photos p JOIN props pr ON pr.id=p.prop_id JOIN skins s ON s.id=pr.skin_id JOIN operators o ON o.id=s.operator_id JOIN creators c ON c.id=pr.creator_id`
+const photoJoin = `SELECT p.*,pr.title,s.id AS skin_id,s.name AS skin_name,o.id AS operator_id,o.name AS operator_name,c.id AS creator_id,c.name AS creator_name,u.display_name AS uploader_name
+  FROM return_photos p JOIN props pr ON pr.id=p.prop_id JOIN skins s ON s.id=pr.skin_id JOIN operators o ON o.id=s.operator_id JOIN creators c ON c.id=pr.creator_id LEFT JOIN users u ON u.id=p.user_id`
+
+function withPhotoSocial(db, rows, current) {
+  if (!rows.length) return []
+  const ids = rows.map(row => row.id)
+  const placeholders = ids.map(() => '?').join(',')
+  const likeCounts = new Map(db.prepare(`SELECT photo_id,COUNT(*) AS count FROM photo_likes WHERE photo_id IN (${placeholders}) GROUP BY photo_id`).all(...ids).map(row => [row.photo_id, row.count]))
+  const commentCounts = new Map(db.prepare(`SELECT photo_id,COUNT(*) AS count FROM photo_comments WHERE photo_id IN (${placeholders}) GROUP BY photo_id`).all(...ids).map(row => [row.photo_id, row.count]))
+  const liked = new Set(db.prepare(`SELECT photo_id FROM photo_likes WHERE owner_key=? AND photo_id IN (${placeholders})`).all(current.key, ...ids).map(row => row.photo_id))
+  return rows.map(row => ({
+    ...photoDto(row), liked: liked.has(row.id),
+    likeCount: likeCounts.get(row.id) || 0, commentCount: commentCounts.get(row.id) || 0,
+  }))
+}
+
+function commentDto(row, current, session) {
+  const author = publicAuthor(row.user_id, row.display_name, row.visitor_key)
+  return {
+    id: row.id, photoId: row.photo_id, body: row.body, createdAt: row.created_at,
+    authorId: author.id, authorName: author.name,
+    mine: row.owner_key === current.key || session?.active_role === 'admin',
+  }
+}
 const ticketJoin = `SELECT t.*,pr.title,s.id AS skin_id,s.name AS skin_name,o.id AS operator_id,o.name AS operator_name,c.id AS creator_id,c.name AS creator_name
   FROM tickets t JOIN props pr ON pr.id=t.prop_id JOIN skins s ON s.id=pr.skin_id JOIN operators o ON o.id=s.operator_id JOIN creators c ON c.id=t.creator_id`
 
 export function registerCommunityRoutes(app, { db, sessionFor, requireAuth, requireAdmin, requireCreator, fail, clean, audit }) {
   const owner = (req, session) => {
     const visitorKey = clean(req.headers['x-visitor-id'], 100)
-    return session ? { field: 'user_id', value: session.user.id } : { field: 'visitor_key', value: visitorKey }
+    return session ? { field: 'user_id', value: session.user.id, key: `user:${session.user.id}` } : { field: 'visitor_key', value: visitorKey, key: `guest:${visitorKey}` }
   }
 
   app.get('/api/notifications', (req, res) => {
@@ -79,8 +109,9 @@ export function registerCommunityRoutes(app, { db, sessionFor, requireAuth, requ
   })
 
   app.get('/api/photos', (req, res) => {
+    const current = owner(req, sessionFor(req))
     const rows = db.prepare(`${photoJoin} WHERE p.status='approved' ORDER BY p.reviewed_at DESC LIMIT 100`).all()
-    res.json({ data: rows.map(photoDto) })
+    res.json({ data: withPhotoSocial(db, rows, current) })
   })
 
   app.get('/api/photos/mine', (req, res) => {
@@ -88,7 +119,7 @@ export function registerCommunityRoutes(app, { db, sessionFor, requireAuth, requ
     const current = owner(req, session)
     if (!current.value) return fail(res, 422, '访客标识无效，请刷新页面')
     const rows = db.prepare(`${photoJoin} WHERE p.${current.field}=? ORDER BY p.id DESC LIMIT 50`).all(current.value)
-    res.json({ data: rows.map(photoDto) })
+    res.json({ data: withPhotoSocial(db, rows, current) })
   })
 
   app.post('/api/photos', (req, res) => {
@@ -105,6 +136,58 @@ export function registerCommunityRoutes(app, { db, sessionFor, requireAuth, requ
     const mime = match[1] === 'jpeg' ? 'image/jpeg' : `image/${match[1]}`
     const result = db.prepare('INSERT INTO return_photos(prop_id,user_id,visitor_key,image,mime,caption) VALUES (?,?,?,?,?,?)').run(propId, session?.user.id || null, visitorKey, image, mime, caption)
     res.status(201).json({ data: { id: Number(result.lastInsertRowid), status: 'pending', message: '返图已提交，审核通过后会公开展示' } })
+  })
+
+  app.post('/api/photos/:id/like', (req, res) => {
+    const session = sessionFor(req)
+    const current = owner(req, session)
+    const photoId = Number(req.params.id)
+    const visitorKey = clean(req.headers['x-visitor-id'], 100)
+    if (visitorKey.length < 8) return fail(res, 422, '访客标识无效，请刷新页面')
+    if (!db.prepare("SELECT id FROM return_photos WHERE id=? AND status='approved'").get(photoId)) return fail(res, 404, '返图不存在或尚未公开')
+    const result = db.transaction(() => {
+      const existing = db.prepare('SELECT id FROM photo_likes WHERE photo_id=? AND owner_key=?').get(photoId, current.key)
+      if (existing) db.prepare('DELETE FROM photo_likes WHERE id=?').run(existing.id)
+      else db.prepare('INSERT INTO photo_likes(photo_id,user_id,visitor_key,owner_key) VALUES (?,?,?,?)').run(photoId, session?.user.id || null, visitorKey, current.key)
+      return { liked: !existing, likeCount: db.prepare('SELECT COUNT(*) AS count FROM photo_likes WHERE photo_id=?').get(photoId).count }
+    })()
+    res.json({ data: result })
+  })
+
+  app.get('/api/photos/:id/comments', (req, res) => {
+    const photoId = Number(req.params.id)
+    if (!db.prepare("SELECT id FROM return_photos WHERE id=? AND status='approved'").get(photoId)) return fail(res, 404, '返图不存在或尚未公开')
+    const session = sessionFor(req)
+    const current = owner(req, session)
+    const rows = db.prepare('SELECT c.*,u.display_name FROM photo_comments c LEFT JOIN users u ON u.id=c.user_id WHERE c.photo_id=? ORDER BY c.id LIMIT 200').all(photoId)
+    res.json({ data: rows.map(row => commentDto(row, current, session)) })
+  })
+
+  app.post('/api/photos/:id/comments', (req, res) => {
+    const session = sessionFor(req)
+    const current = owner(req, session)
+    const photoId = Number(req.params.id)
+    const visitorKey = clean(req.headers['x-visitor-id'], 100)
+    const body = clean(req.body.body, 500)
+    if (visitorKey.length < 8) return fail(res, 422, '访客标识无效，请刷新页面')
+    if (!db.prepare("SELECT id FROM return_photos WHERE id=? AND status='approved'").get(photoId)) return fail(res, 404, '返图不存在或尚未公开')
+    if (!body) return fail(res, 422, '评论内容不能为空')
+    const result = db.prepare('INSERT INTO photo_comments(photo_id,user_id,visitor_key,owner_key,body) VALUES (?,?,?,?,?)').run(photoId, session?.user.id || null, visitorKey, current.key, body)
+    const row = db.prepare('SELECT c.*,u.display_name FROM photo_comments c LEFT JOIN users u ON u.id=c.user_id WHERE c.id=?').get(result.lastInsertRowid)
+    res.status(201).json({ data: commentDto(row, current, session) })
+  })
+
+  app.delete('/api/photos/comments/:id', (req, res) => {
+    const session = sessionFor(req)
+    const current = owner(req, session)
+    const id = Number(req.params.id)
+    const comment = db.prepare('SELECT * FROM photo_comments WHERE id=?').get(id)
+    if (!comment) return fail(res, 404, '评论不存在')
+    if (comment.owner_key !== current.key && session?.active_role !== 'admin') return fail(res, 403, '只能删除自己的评论')
+    db.prepare('DELETE FROM photo_comments WHERE id=?').run(id)
+    if (session?.active_role === 'admin') audit(session.user.id, '删除评论', 'photo_comment', id, `返图 ${comment.photo_id}`)
+    const commentCount = db.prepare('SELECT COUNT(*) AS count FROM photo_comments WHERE photo_id=?').get(comment.photo_id).count
+    res.json({ data: { id, photoId: comment.photo_id, deleted: true, commentCount } })
   })
 
   app.get('/api/admin/photos', requireAdmin, (req, res) => {
