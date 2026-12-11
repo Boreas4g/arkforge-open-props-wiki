@@ -36,7 +36,7 @@ export default function OperatorCard({ operator, onClick, index }: { operator: O
         <span className="status-chip" data-status={status}><i />{statusLabel}</span>
       </div>
       <div className="operator-image">
-        <img src={operator.avatar} alt={`${operator.name}头像`} loading={index < 18 ? 'eager' : 'lazy'} decoding="async" />
+        <img src={operator.avatar} alt={`${operator.name}头像`} loading={index < 8 ? 'eager' : 'lazy'} decoding="async" />
         <span className="card-grain" aria-hidden="true" />
         <span className="scan-line" aria-hidden="true" />
       </div>
