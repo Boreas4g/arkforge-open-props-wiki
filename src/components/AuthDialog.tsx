@@ -74,7 +74,7 @@ export default function AuthDialog() {
         <button className={mode === 'register' ? 'active' : ''} onClick={() => { setMode('register'); setError('') }}>新账号注册</button>
       </div>
       <form className="form-stack" onSubmit={submit}>
-        <label>手机号 / 邮箱<div className="input-with-icon">{identifier.includes('@') ? <Mail size={17} /> : <Smartphone size={17} />}<input value={identifier} onChange={e => setIdentifier(e.target.value)} placeholder="13800138000 或 name@example.com" autoComplete="username" required /></div></label>
+        <label>用户名 / 手机号 / 邮箱<div className="input-with-icon">{identifier.includes('@') ? <Mail size={17} /> : <Smartphone size={17} />}<input value={identifier} onChange={e => setIdentifier(e.target.value)} placeholder="用户名、13800138000 或 name@example.com" autoComplete="username" required /></div></label>
         {mode === 'register' && <label>你的昵称<input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="至少 2 个字符" minLength={2} required /></label>}
         {mode === 'login' && <div className="method-switch"><button type="button" className={method === 'password' ? 'active' : ''} onClick={() => setMethod('password')}>密码登录</button><button type="button" className={method === 'code' ? 'active' : ''} onClick={() => setMethod('code')}>验证码登录</button></div>}
         {(mode === 'register' || method === 'password') && <label>密码<input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder={mode === 'register' ? '至少 8 位，包含字母与数字' : '输入账号密码'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} required /></label>}
@@ -83,11 +83,13 @@ export default function AuthDialog() {
         {error && <div className="form-error" role="alert">{error}</div>}
         <button className="button primary wide" disabled={pending}>{pending ? '正在验证…' : mode === 'login' ? '进入 ARKforge' : '注册并登录'}<ArrowRight size={17} /></button>
       </form>
-      <div className="demo-divider"><span>或使用演示身份</span></div>
-      <div className="demo-actions">
-        <button onClick={() => demo('admin')} disabled={pending}><ShieldCheck size={18} /><span>管理员演示<small>完整后台权限</small></span></button>
-        <button onClick={() => demo('creator')} disabled={pending}><Hammer size={18} /><span>创作者演示<small>上传链接与资料</small></span></button>
-      </div>
+      {import.meta.env.DEV && <>
+        <div className="demo-divider"><span>或使用演示身份</span></div>
+        <div className="demo-actions">
+          <button onClick={() => demo('admin')} disabled={pending}><ShieldCheck size={18} /><span>管理员演示<small>完整后台权限</small></span></button>
+          <button onClick={() => demo('creator')} disabled={pending}><Hammer size={18} /><span>创作者演示<small>上传链接与资料</small></span></button>
+        </div>
+      </>}
     </Modal>
   )
 }

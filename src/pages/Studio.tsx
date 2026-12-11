@@ -3,10 +3,11 @@ import { Plus, Pencil, Trash2, Search, ShieldCheck, Hammer, LayoutDashboard, Box
 import { toast } from 'sonner'
 import { useApp } from '@/context/AppContext'
 import { api, json } from '@/lib/api'
-import type { AuditLog, Creator, StudioProp } from '@/types'
+import type { AdminAccount, AuditLog, Creator, StudioProp } from '@/types'
 import PropEditor from '@/components/PropEditor'
 import ProfileEditor from '@/components/ProfileEditor'
 import AccountCreator from '@/components/AccountCreator'
+import AccountEditor from '@/components/AccountEditor'
 
 type Tab = 'overview' | 'props' | 'creators' | 'admins' | 'profile'
 
@@ -22,6 +23,8 @@ export default function Studio() {
   const [profileOpen, setProfileOpen] = useState(false)
   const [editingCreator, setEditingCreator] = useState<Creator | null>(null)
   const [accountMode, setAccountMode] = useState<'admin' | 'creator' | null>(null)
+  const [accounts, setAccounts] = useState<AdminAccount[]>([])
+  const [editingAccount, setEditingAccount] = useState<AdminAccount | null>(null)
   const adminMode = user?.role === 'admin' && user.activeRole === 'admin'
 
   const loadOverview = useCallback(async () => {
@@ -36,6 +39,12 @@ export default function Studio() {
   }, [user?.id, user?.activeRole])
   useEffect(() => { loadOverview() }, [loadOverview])
   const refreshAll = useCallback(async () => { await Promise.all([refresh(), loadOverview()]) }, [refresh, loadOverview])
+  const loadAccounts = useCallback(async () => {
+    if (!user?.isSuper) return
+    try { setAccounts(await api<AdminAccount[]>('/admin/accounts')) }
+    catch (err) { toast.error(err instanceof Error ? err.message : '账号列表加载失败') }
+  }, [user?.id, user?.isSuper])
+  useEffect(() => { if (tab === 'admins') loadAccounts() }, [tab, loadAccounts])
 
   const switchRole = async (role: 'admin' | 'creator') => {
     try {
@@ -99,12 +108,12 @@ export default function Studio() {
 
           {tab === 'creators' && adminMode && <>
             <div className="studio-toolbar"><div><h2>创作者档案</h2><p>创建账号或编辑任意创作者的公开资料。</p></div><button className="button primary" onClick={() => setAccountMode('creator')}><Plus size={17} /> 创建创作者</button></div>
-            <div className="admin-creator-list">{data?.creators.map(creator => <div key={creator.id}><img src={creator.avatar} alt="" /><button className="creator-admin-name" onClick={() => openCreator(creator.id)}><strong>{creator.name}</strong><small>{creator.email || creator.phone || '未绑定登录方式'}</small></button><span className={`role-badge ${creator.role}`}>{creator.role === 'admin' ? '管理员兼任' : '创作者'}</span><button className="button secondary small" onClick={() => editCreator(creator)}><Pencil size={14} /> 编辑资料</button></div>)}</div>
+            <div className="admin-creator-list">{data?.creators.map(creator => <div key={creator.id}><img src={creator.avatar} alt="" /><button className="creator-admin-name" onClick={() => openCreator(creator.id)}><strong>{creator.name}</strong><small>{creator.username || creator.email || creator.phone || '未绑定登录方式'}</small></button><span className={`role-badge ${creator.role}`}>{creator.role === 'admin' ? '管理员兼任' : '创作者'}</span><button className="button secondary small" onClick={() => editCreator(creator)}><Pencil size={14} /> 编辑资料</button></div>)}</div>
           </>}
 
           {tab === 'admins' && adminMode && <>
-            <div className="studio-toolbar"><div><h2>管理员账号</h2><p>所有管理员拥有相同的最高内容权限；总管理账号受系统保护。</p></div><button className="button primary" onClick={() => setAccountMode('admin')}><Plus size={17} /> 创建子管理员</button></div>
-            <div className="admin-list">{data?.creators.filter(creator => creator.role === 'admin').map(creator => <div key={creator.id}><ShieldCheck size={21} /><span><strong>{creator.name}</strong><small>{creator.email || creator.phone}</small></span><span className="role-badge admin">{creator.id === user.creatorId && user.isSuper ? '总管理员' : '子管理员'}</span><span>全部权限</span></div>)}</div>
+            <div className="studio-toolbar"><div><h2>管理员账号</h2><p>管理员拥有相同的内容权限；仅主管理员可以修改登录凭据。</p></div><button className="button primary" onClick={() => setAccountMode('admin')}><Plus size={17} /> 创建子管理员</button></div>
+            <div className="admin-list">{accounts.map(account => <div key={account.id}><ShieldCheck size={21} /><span><strong>{account.displayName}</strong><small>{account.username || account.email || account.phone}</small></span><span className="role-badge admin">{account.isSuper ? '主管理员' : account.role === 'admin' ? '管理员' : '创作者'}</span>{user.isSuper ? <button className="button secondary small" onClick={() => setEditingAccount(account)}><Pencil size={14} /> 修改凭据</button> : <span>全部内容权限</span>}</div>)}</div>
           </>}
 
           {tab === 'profile' && <div className="profile-panel"><img src={currentCreator?.avatar} alt="" /><div><div className="section-code">PUBLIC MAKER PROFILE</div><h2>{currentCreator?.name}</h2><p>{currentCreator?.bio}</p><span>前台显示头像、社交链接、微信二维码与 QQ 号。</span></div><div className="profile-panel-actions"><button className="button secondary" onClick={() => currentCreator && openCreator(currentCreator.id)}>预览主页<ArrowUpRight size={15} /></button><button className="button primary" onClick={() => currentCreator && editCreator(currentCreator)}><Pencil size={15} /> 编辑主页</button></div></div>}
@@ -112,7 +121,8 @@ export default function Studio() {
       </div>
       <PropEditor open={editorOpen} onClose={() => setEditorOpen(false)} prop={editingProp} adminMode={adminMode} onSaved={refreshAll} />
       <ProfileEditor open={profileOpen} onClose={() => setProfileOpen(false)} creator={editingCreator} adminMode={adminMode} onSaved={refreshAll} />
-      <AccountCreator open={Boolean(accountMode)} onClose={() => setAccountMode(null)} mode={accountMode || 'creator'} onSaved={refreshAll} />
+      <AccountCreator open={Boolean(accountMode)} onClose={() => setAccountMode(null)} mode={accountMode || 'creator'} onSaved={async () => { await Promise.all([refreshAll(), loadAccounts()]) }} />
+      <AccountEditor open={Boolean(editingAccount)} onClose={() => setEditingAccount(null)} account={editingAccount} onSaved={async () => { await Promise.all([refreshAll(), loadAccounts()]) }} />
     </div>
   )
 }

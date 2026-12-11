@@ -18,6 +18,15 @@
 - [B 站公开账号](https://space.bilibili.com/14011155)作为创作者社交链接保留。
 - 4 件无法从 PRTS 皮肤索引确认形态的作品使用作品封面并标注“待核对”；“均”作为相关角色单独收录。
 
+## 其他公开创作者
+
+- [AAA罗德岛工程部](https://makerworld.com.cn/zh/@user_68350038)：11 件公开上传作品，收录 6 件明日方舟作品。
+- [三色煤球](https://makerworld.com.cn/zh/@Tricolor)：26 件公开上传作品，收录 23 件明日方舟作品。
+- [FOXuu](https://makerworld.com.cn/zh/@user_2076603433)：33 件公开上传作品，收录 28 件明日方舟作品。
+- [茗凇雨寂laxtion](https://makerworld.com.cn/zh/@laxtion26710)：2 件公开上传作品，全部收录。
+- 四位创作者的公开头像、简介、作品链接与许可证来自各自 MakerWorld 主页；快照与匹配结果位于 `server/data/creator-imports/`。
+- 卫戍协议物品、特雷西斯、阿丽娜、Touch、高能源石虫、龙泡泡和文明的存续作为相关角色／道具档案收录。
+
 ## 其他
 
 - 新注册创作者的头像为项目内生成的几何字母 SVG；填写微信号后，二维码由本地 `qrcode` 包生成，也可以上传真实二维码。

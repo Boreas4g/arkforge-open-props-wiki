@@ -11,14 +11,25 @@ const app = express()
 const port = Number(process.env.API_PORT || 7101)
 const here = path.dirname(fileURLToPath(import.meta.url))
 app.disable('x-powered-by')
-app.use(helmet({ crossOriginResourcePolicy: false }))
+app.use(helmet({
+  crossOriginResourcePolicy: false,
+  crossOriginOpenerPolicy: false,
+  strictTransportSecurity: false,
+  originAgentCluster: false,
+  contentSecurityPolicy: { directives: { upgradeInsecureRequests: null, imgSrc: ["'self'", 'data:', 'https:'] } },
+}))
 app.use(express.json({ limit: '4mb' }))
 app.use('/api/auth/code', rateLimit({ windowMs: 60_000, limit: 8, standardHeaders: 'draft-8', legacyHeaders: false }))
 
 const asyncRoute = (handler) => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next)
 const fail = (res, status, message, fields) => res.status(status).json({ error: { message, fields } })
 const clean = (value, max = 300) => String(value ?? '').trim().slice(0, max)
-const identifierType = (value) => /^1[3-9]\d{9}$/.test(value) ? 'phone' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? 'email' : null
+function identifierType(value) {
+  if (/^1[3-9]\d{9}$/.test(value)) return 'phone'
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'email'
+  if (/^[A-Za-z][A-Za-z0-9_.-]{3,31}$/.test(value)) return 'username'
+  return null
+}
 const getUser = (id) => db.prepare('SELECT * FROM users WHERE id=?').get(id)
 
 function parseCookies(req) {
@@ -58,6 +69,14 @@ function requireAdmin(req, res, next) {
   next()
 }
 
+function requireSuperAdmin(req, res, next) {
+  const session = sessionFor(req)
+  if (!session) return fail(res, 401, '请先登录主管理员账号')
+  if (session.user.role !== 'admin' || session.active_role !== 'admin' || !session.user.is_super) return fail(res, 403, '只有主管理员可以管理账号凭据')
+  req.session = session
+  next()
+}
+
 function requireCreator(req, res, next) {
   const session = sessionFor(req)
   if (!session) return fail(res, 401, '请先登录创作者账号')
@@ -75,7 +94,7 @@ function creatorDto(row) {
     id: row.id, name: row.name, bio: row.bio, avatar: row.avatar,
     xhsUrl: row.xhs_url, douyinUrl: row.douyin_url, bilibiliUrl: row.bilibili_url,
     makerworldUrl: row.makerworld_url, wechatQr: row.wechat_qr, wechatId: row.wechat_id, qq: row.qq,
-    email: row.email || '', phone: row.phone || '', role: row.role || 'creator',
+    username: row.username || '', email: row.email || '', phone: row.phone || '', role: row.role || 'creator',
   }
 }
 
@@ -85,7 +104,7 @@ function bootstrapData(visitorKey = '') {
   const props = db.prepare(`SELECT p.*,c.name AS creator_name,c.avatar AS creator_avatar FROM props p JOIN creators c ON c.id=p.creator_id ORDER BY p.updated_at DESC`).all()
   const wishCounts = db.prepare('SELECT skin_id,COUNT(*) AS count FROM wishes GROUP BY skin_id').all()
   const wished = visitorKey ? db.prepare('SELECT skin_id FROM wishes WHERE visitor_key=?').all(visitorKey) : []
-  const creators = db.prepare(`SELECT c.*,u.email,u.phone,u.role FROM creators c LEFT JOIN users u ON u.id=c.user_id ORDER BY c.id`).all()
+  const creators = db.prepare(`SELECT c.*,u.username,u.email,u.phone,u.role FROM creators c LEFT JOIN users u ON u.id=c.user_id ORDER BY c.id`).all()
   const wishMap = new Map(wishCounts.map(row => [row.skin_id, row.count]))
   const propsBySkin = new Map()
   props.forEach(prop => {
@@ -176,7 +195,7 @@ app.get('/api/auth/me', (req, res) => {
 app.post('/api/auth/code', (req, res) => {
   const identifier = clean(req.body.identifier, 160).toLowerCase()
   const purpose = req.body.purpose === 'register' ? 'register' : 'login'
-  if (!identifierType(identifier)) return fail(res, 422, '请输入有效的中国大陆手机号或邮箱地址')
+  if (!['phone', 'email'].includes(identifierType(identifier))) return fail(res, 422, '验证码仅支持手机号或邮箱；用户名请使用密码登录')
   const code = String(crypto.randomInt(100000, 1000000))
   db.prepare('INSERT INTO verification_codes(identifier,purpose,code_hash,expires_at) VALUES (?,?,?,?)').run(identifier, purpose, hashToken(code), Date.now() + 5 * 60_000)
   const response = { sent: true, expiresIn: 300, channel: identifierType(identifier), delivery: 'development' }
@@ -197,7 +216,7 @@ app.post('/api/auth/register', (req, res) => {
   const code = clean(req.body.code, 6)
   const password = String(req.body.password || '')
   const displayName = clean(req.body.displayName, 30)
-  if (!channel) return fail(res, 422, '手机号或邮箱格式不正确')
+  if (!['phone', 'email'].includes(channel)) return fail(res, 422, '注册请使用有效的手机号或邮箱；用户名账号由管理员创建')
   if (displayName.length < 2) return fail(res, 422, '昵称至少需要 2 个字符')
   if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return fail(res, 422, '密码至少 8 位，且同时包含字母和数字')
   const existing = db.prepare(`SELECT id FROM users WHERE ${channel}=?`).get(identifier)
@@ -212,10 +231,11 @@ app.post('/api/auth/register', (req, res) => {
 app.post('/api/auth/login', (req, res) => {
   const identifier = clean(req.body.identifier, 160).toLowerCase()
   const channel = identifierType(identifier)
-  if (!channel) return fail(res, 422, '请输入有效的手机号或邮箱')
-  const user = db.prepare(`SELECT * FROM users WHERE ${channel}=?`).get(identifier)
+  if (!channel) return fail(res, 422, '请输入有效的用户名、手机号或邮箱')
+  const user = db.prepare(`SELECT * FROM users WHERE ${channel}=? ${channel === 'username' ? 'COLLATE NOCASE' : ''}`).get(identifier)
   if (!user) return fail(res, 401, '账号不存在，请检查输入或先注册')
   if (req.body.mode === 'code') {
+    if (channel === 'username') return fail(res, 422, '用户名请使用密码登录')
     if (!consumeCode(identifier, 'login', clean(req.body.code, 6))) return fail(res, 422, '验证码错误或已过期')
   } else if (!verifyPassword(String(req.body.password || ''), user.password_hash)) {
     return fail(res, 401, '密码不正确，请重试')
@@ -276,40 +296,75 @@ function updateCreatorProfile(req, res, creatorId) {
   }
   db.prepare(`UPDATE creators SET name=?,bio=?,avatar=?,xhs_url=?,douyin_url=?,bilibili_url=?,makerworld_url=?,wechat_id=?,wechat_qr=?,qq=? WHERE id=?`).run(...Object.values(fields), creatorId)
   audit(req.session.user.id, '更新资料', 'creator', creatorId, fields.name)
-  res.json({ data: creatorDto(db.prepare('SELECT c.*,u.email,u.phone,u.role FROM creators c LEFT JOIN users u ON u.id=c.user_id WHERE c.id=?').get(creatorId)) })
+  res.json({ data: creatorDto(db.prepare('SELECT c.*,u.username,u.email,u.phone,u.role FROM creators c LEFT JOIN users u ON u.id=c.user_id WHERE c.id=?').get(creatorId)) })
 }
 
 app.patch('/api/creator/profile', requireCreator, (req, res) => updateCreatorProfile(req, res, req.session.user.creator_id))
 app.patch('/api/admin/creators/:id', requireAdmin, (req, res) => updateCreatorProfile(req, res, Number(req.params.id)))
 
+function newAccountInput(body) {
+  const username = clean(body.username, 32) || null
+  const email = clean(body.email, 160).toLowerCase() || null
+  const phone = clean(body.phone, 20) || null
+  const password = String(body.password || '')
+  const displayName = clean(body.displayName || body.name, 40)
+  if (username && identifierType(username) !== 'username') return { error: '用户名需为 4–32 位字母、数字或 _ . -' }
+  if (email && identifierType(email) !== 'email') return { error: '邮箱格式不正确' }
+  if (phone && identifierType(phone) !== 'phone') return { error: '手机号格式不正确' }
+  if (!username && !email && !phone) return { error: '请至少填写用户名、邮箱或手机号中的一项' }
+  if (displayName.length < 2 || password.length < 6) return { error: '请填写昵称，密码至少 6 位' }
+  if (username && db.prepare('SELECT id FROM users WHERE username=? COLLATE NOCASE').get(username)) return { error: '用户名已被使用' }
+  if ((email && db.prepare('SELECT id FROM users WHERE email=?').get(email)) || (phone && db.prepare('SELECT id FROM users WHERE phone=?').get(phone))) return { error: '邮箱或手机号已被使用' }
+  return { username, email, phone, password, displayName }
+}
+
 app.post('/api/admin/admins', requireAdmin, (req, res) => {
-  const email = clean(req.body.email, 160).toLowerCase() || null
-  const phone = clean(req.body.phone, 20) || null
-  const password = String(req.body.password || '')
-  const displayName = clean(req.body.displayName, 30)
-  if (email && identifierType(email) !== 'email') return fail(res, 422, '邮箱格式不正确')
-  if (phone && identifierType(phone) !== 'phone') return fail(res, 422, '手机号格式不正确')
-  if (!email && !phone) return fail(res, 422, '请至少填写一个有效邮箱或手机号')
-  if (displayName.length < 2 || password.length < 8) return fail(res, 422, '请填写昵称，密码至少 8 位')
-  if ((email && db.prepare('SELECT id FROM users WHERE email=?').get(email)) || (phone && db.prepare('SELECT id FROM users WHERE phone=?').get(phone))) return fail(res, 409, '邮箱或手机号已被使用')
-  const result = createAccountWithCreator({ email, phone, password, displayName, role: 'admin', creatorName: clean(req.body.creatorName, 40) || displayName, bio: '由管理员创建的子管理员与创作者账号。' })
-  audit(req.session.user.id, '创建子管理员', 'user', result.userId, displayName)
+  const input = newAccountInput(req.body)
+  if (input.error) return fail(res, 422, input.error)
+  const result = createAccountWithCreator({ ...input, role: 'admin', creatorName: clean(req.body.creatorName, 40) || input.displayName, bio: '由管理员创建的子管理员与创作者账号。' })
+  audit(req.session.user.id, '创建子管理员', 'user', result.userId, input.displayName)
   res.status(201).json({ data: { ...result, message: '子管理员已创建，并已关联创作者身份' } })
 })
 
 app.post('/api/admin/creators', requireAdmin, (req, res) => {
-  const email = clean(req.body.email, 160).toLowerCase() || null
-  const phone = clean(req.body.phone, 20) || null
+  const input = newAccountInput(req.body)
+  if (input.error) return fail(res, 422, input.error)
+  const result = createAccountWithCreator({ ...input, creatorName: input.displayName, bio: clean(req.body.bio, 500) })
+  audit(req.session.user.id, '创建创作者', 'creator', result.creatorId, input.displayName)
+  res.status(201).json({ data: { ...result, message: '创作者账号已创建' } })
+})
+
+app.get('/api/admin/accounts', requireSuperAdmin, (req, res) => {
+  const accounts = db.prepare('SELECT id,username,email,phone,display_name,role,is_super,creator_id,created_at FROM users ORDER BY id').all().map(user => ({
+    id: user.id, username: user.username, email: user.email, phone: user.phone,
+    displayName: user.display_name, role: user.role, isSuper: Boolean(user.is_super),
+    creatorId: user.creator_id, createdAt: user.created_at,
+  }))
+  res.json({ data: accounts })
+})
+
+app.patch('/api/admin/accounts/:id/credentials', requireSuperAdmin, (req, res) => {
+  const id = Number(req.params.id)
+  const current = db.prepare('SELECT * FROM users WHERE id=?').get(id)
+  if (!current) return fail(res, 404, '账号不存在')
+  const username = clean(req.body.username ?? current.username, 32) || null
+  const email = clean(req.body.email ?? current.email, 160).toLowerCase() || null
+  const phone = clean(req.body.phone ?? current.phone, 20) || null
+  const displayName = clean(req.body.displayName ?? current.display_name, 40)
   const password = String(req.body.password || '')
-  const displayName = clean(req.body.displayName || req.body.name, 40)
+  if (username && identifierType(username) !== 'username') return fail(res, 422, '用户名格式不正确')
   if (email && identifierType(email) !== 'email') return fail(res, 422, '邮箱格式不正确')
   if (phone && identifierType(phone) !== 'phone') return fail(res, 422, '手机号格式不正确')
-  if (!email && !phone) return fail(res, 422, '请至少填写一个有效邮箱或手机号')
-  if (displayName.length < 2 || password.length < 8) return fail(res, 422, '请填写创作者名称，初始密码至少 8 位')
-  if ((email && db.prepare('SELECT id FROM users WHERE email=?').get(email)) || (phone && db.prepare('SELECT id FROM users WHERE phone=?').get(phone))) return fail(res, 409, '邮箱或手机号已被使用')
-  const result = createAccountWithCreator({ email, phone, password, displayName, creatorName: displayName, bio: clean(req.body.bio, 500) })
-  audit(req.session.user.id, '创建创作者', 'creator', result.creatorId, displayName)
-  res.status(201).json({ data: { ...result, message: '创作者账号已创建' } })
+  if (!username && !email && !phone) return fail(res, 422, '至少保留一种登录方式')
+  if (displayName.length < 2) return fail(res, 422, '昵称至少需要 2 个字符')
+  if (password && password.length < 6) return fail(res, 422, '新密码至少 6 位')
+  if (username && db.prepare('SELECT id FROM users WHERE username=? COLLATE NOCASE AND id!=?').get(username, id)) return fail(res, 409, '用户名已被使用')
+  if (email && db.prepare('SELECT id FROM users WHERE email=? AND id!=?').get(email, id)) return fail(res, 409, '邮箱已被使用')
+  if (phone && db.prepare('SELECT id FROM users WHERE phone=? AND id!=?').get(phone, id)) return fail(res, 409, '手机号已被使用')
+  db.prepare('UPDATE users SET username=?,email=?,phone=?,display_name=? WHERE id=?').run(username, email, phone, displayName, id)
+  if (password) db.prepare('UPDATE users SET password_hash=? WHERE id=?').run(hashPassword(password), id)
+  audit(req.session.user.id, '修改账号凭据', 'user', id, username || email || phone)
+  res.json({ data: { id, message: '账号凭据已更新' } })
 })
 
 function createProp(req, res, adminMode) {

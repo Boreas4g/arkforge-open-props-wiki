@@ -11,7 +11,9 @@
     "preview": "vite preview",
     "data:prts": "python3 scripts/fetch_prts.py",
     "data:boreas:map": "python3 scripts/build_boreas_import.py",
-    "data:boreas:apply": "node scripts/apply_boreas.mjs"
+    "data:boreas:apply": "node scripts/apply_boreas.mjs",
+    "data:creators:map": "python3 scripts/build_creator_import.py",
+    "data:creators:apply": "node scripts/apply_creator_import.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

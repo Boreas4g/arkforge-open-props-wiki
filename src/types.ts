@@ -56,6 +56,7 @@ export interface Creator {
   wechatQr: string
   wechatId: string
   qq: string
+  username?: string
   email?: string
   phone?: string
   role?: string
@@ -63,6 +64,7 @@ export interface Creator {
 
 export interface User {
   id: number
+  username?: string
   email?: string
   phone?: string
   displayName: string
@@ -101,5 +103,17 @@ export interface AuditLog {
   entity: string
   detail: string
   displayName: string
+  createdAt: string
+}
+
+export interface AdminAccount {
+  id: number
+  username?: string
+  email?: string
+  phone?: string
+  displayName: string
+  role: 'user' | 'admin' | 'creator'
+  isSuper: boolean
+  creatorId?: number
   createdAt: string
 }

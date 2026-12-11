@@ -29,9 +29,9 @@ NODE_ENV=production API_PORT=7102 node server/index.js
 
 ## 当前真实数据
 
-- 444 个干员／相关角色条目，919 个原皮、精二、皮肤及少量标题待核对形态。
-- Boreas天翼 MakerWorld 主页共读取 130 件公开上传作品，完整保存在 `server/data/boreas-makerworld.json`。
-- 其中 111 件明日方舟本作作品已入库，覆盖 80 个干员条目、99 个形态；9 件终末地和 10 件其他作品未纳入。
+- 451 个干员／相关角色／道具档案条目，927 个原皮、精二、皮肤及标题形态。
+- Boreas天翼 MakerWorld 主页共读取 130 件公开上传作品，其中 111 件明日方舟本作作品已入库；9 件终末地和 10 件其他作品未纳入。
+- 另外四位 MakerWorld 创作者共有 59 件明日方舟作品入库，当前合计 170 件真实作品、5 位创作者。
 - 40 件精确匹配 PRTS 皮肤，其他作品按原皮、精二、音律、夏卉或合作款匹配；4 件无法确认皮肤的作品明确标注“待核对”。
 - 演示道具、虚拟许愿和预设创作者已清空，只保留真实创作者、真实作品链接及登录账号。
 
@@ -54,16 +54,21 @@ NODE_ENV=production API_PORT=7102 node server/index.js
 - `scripts/fetch_prts.py`：生成全量干员数据与头像、重点立绘。
 - `server/data/prts-skins-gallery.json`：PRTS 时装回廊的皮肤名称、系列和立绘索引。
 - `server/data/boreas-makerworld.json`：2026-12-11 通过公开 MakerWorld 主页会话导出的完整 130 件作品快照。
-- `scripts/build_boreas_import.py`：匹配作品、干员与皮肤，并生成 `server/data/boreas-props-mapped.json`。
+- `scripts/build_boreas_import.py`：匹配 Boreas天翼作品、干员与皮肤，并生成 `server/data/boreas-props-mapped.json`。
+- `server/data/creator-imports/`：另外四位创作者的公开档案、作品快照和匹配结果。
+- `scripts/build_creator_import.py`：匹配另外四位创作者作品并下载公开头像与皮肤。
+- `server/creator-import.js`：以 MakerWorld 作品 ID 幂等导入公开作品，避免重复。
 - `server/boreas-seed.js`：清空预设业务数据并导入 Boreas天翼真实作品；新数据库也会自动使用这套种子。
 
 ```bash
 npm run data:prts
 npm run data:boreas:map
 npm run data:boreas:apply
+npm run data:creators:map
+npm run data:creators:apply
 ```
 
-`data:boreas:apply` 会清除现有道具、许愿和操作日志，请先在管理后台确认或手动备份 `server/data/arkforge.db`。重新抓取 PRTS 不会自动覆盖业务数据库。
+`data:boreas:apply` 会清除现有道具、许愿和操作日志，请先在管理后台确认或手动备份 `server/data/arkforge.db`。`data:creators:apply` 为非破坏性幂等导入，不会清空许愿。重新抓取 PRTS 不会自动覆盖业务数据库。
 
 ## 目录
 
@@ -75,4 +80,4 @@ npm run data:boreas:apply
 - `public/skins/`：PRTS 皮肤立绘。
 - `public/creators/`：创作者头像。
 
-本原型未进行公开部署。作品与许可证以 MakerWorld 原始页面为准，素材来源详见 `CREDITS.md`。
+生产环境使用 Node.js 与 SQLite，并通过 `arkforge.service` 提供进程自启动和失败自动重启。作品与许可证以 MakerWorld 原始页面为准，素材来源详见 `CREDITS.md`。

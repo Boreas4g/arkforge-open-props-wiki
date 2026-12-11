@@ -1,9 +1,17 @@
 const VISITOR_KEY = 'arkforge_visitor_id'
 
+function createVisitorId() {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  if (typeof crypto.getRandomValues === 'function') {
+    return Array.from(crypto.getRandomValues(new Uint32Array(4)), value => value.toString(16).padStart(8, '0')).join('-')
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+}
+
 export function visitorId() {
   let id = localStorage.getItem(VISITOR_KEY)
   if (!id) {
-    id = `web-${crypto.randomUUID()}`
+    id = `web-${createVisitorId()}`
     localStorage.setItem(VISITOR_KEY, id)
   }
   return id

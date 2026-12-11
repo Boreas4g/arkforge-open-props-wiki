@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { replaceDemoWithBoreas } from './boreas-seed.js'
+import { importPublicCreators } from './creator-import.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const dataDir = path.join(here, 'data')
@@ -15,6 +16,7 @@ db.pragma('foreign_keys = ON')
 db.exec(`
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT UNIQUE,
   email TEXT UNIQUE,
   phone TEXT UNIQUE,
   password_hash TEXT NOT NULL,
@@ -26,6 +28,8 @@ CREATE TABLE IF NOT EXISTS users (
 );
 CREATE TABLE IF NOT EXISTS creators (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  platform TEXT NOT NULL DEFAULT 'makerworld',
+  platform_uid TEXT UNIQUE,
   user_id INTEGER UNIQUE,
   name TEXT NOT NULL,
   bio TEXT NOT NULL DEFAULT '',
@@ -64,6 +68,7 @@ CREATE TABLE IF NOT EXISTS skins (
 );
 CREATE TABLE IF NOT EXISTS props (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  external_id TEXT UNIQUE,
   skin_id TEXT NOT NULL,
   creator_id INTEGER NOT NULL,
   title TEXT NOT NULL,
@@ -122,6 +127,26 @@ CREATE INDEX IF NOT EXISTS idx_wishes_skin ON wishes(skin_id);
 if (!db.pragma('table_info(creators)').some(column => column.name === 'makerworld_url')) {
   db.exec("ALTER TABLE creators ADD COLUMN makerworld_url TEXT NOT NULL DEFAULT ''")
 }
+if (!db.pragma('table_info(users)').some(column => column.name === 'username')) {
+  db.exec('ALTER TABLE users ADD COLUMN username TEXT')
+}
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(username)')
+if (!db.pragma('table_info(creators)').some(column => column.name === 'platform')) {
+  db.exec("ALTER TABLE creators ADD COLUMN platform TEXT NOT NULL DEFAULT 'makerworld'")
+}
+if (!db.pragma('table_info(creators)').some(column => column.name === 'platform_uid')) {
+  db.exec('ALTER TABLE creators ADD COLUMN platform_uid TEXT')
+  db.exec("UPDATE creators SET platform_uid='69158104' WHERE name='Boreas天翼'")
+}
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_creators_platform_uid ON creators(platform_uid)')
+if (!db.pragma('table_info(props)').some(column => column.name === 'external_id')) {
+  db.exec('ALTER TABLE props ADD COLUMN external_id TEXT')
+  for (const row of db.prepare('SELECT id,url FROM props WHERE external_id IS NULL').all()) {
+    const match = row.url.match(/\/models\/(\d+)/)
+    if (match) db.prepare('UPDATE props SET external_id=? WHERE id=?').run(match[1], row.id)
+  }
+}
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_props_external_id ON props(external_id)')
 
 export function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex')
@@ -145,17 +170,17 @@ function creatorAvatar(name, color = '#f5d547') {
 }
 
 const insertCreator = db.prepare(`INSERT INTO creators(name,bio,avatar,xhs_url,douyin_url,bilibili_url,makerworld_url,wechat_id,qq) VALUES (?,?,?,?,?,?,?,?,?)`)
-const insertUser = db.prepare(`INSERT INTO users(email,phone,password_hash,display_name,role,is_super,creator_id) VALUES (?,?,?,?,?,?,?)`)
+const insertUser = db.prepare(`INSERT INTO users(username,email,phone,password_hash,display_name,role,is_super,creator_id) VALUES (?,?,?,?,?,?,?,?)`)
 const linkUser = db.prepare('UPDATE creators SET user_id=? WHERE id=?')
 
-export function createAccountWithCreator({ email = null, phone = null, password, displayName, role = 'creator', isSuper = 0, creatorName, bio = '', socials = {} }) {
+export function createAccountWithCreator({ username = null, email = null, phone = null, password, displayName, role = 'creator', isSuper = 0, creatorName, bio = '', socials = {} }) {
   const tx = db.transaction(() => {
     const result = insertCreator.run(
       creatorName || displayName, bio, creatorAvatar(creatorName || displayName, socials.color),
       socials.xhs || '', socials.douyin || '', socials.bilibili || '', socials.makerworld || '', socials.wechat || '', socials.qq || '',
     )
     const creatorId = Number(result.lastInsertRowid)
-    const user = insertUser.run(email, phone, hashPassword(password), displayName, role, isSuper, creatorId)
+    const user = insertUser.run(username, email, phone, hashPassword(password), displayName, role, isSuper, creatorId)
     linkUser.run(Number(user.lastInsertRowid), creatorId)
     return { userId: Number(user.lastInsertRowid), creatorId }
   })
@@ -175,6 +200,7 @@ function seed() {
       op.skins.forEach((skin, skinIndex) => skinInsert.run(skin.id, op.id, skin.name, skin.image, skin.source, skinIndex))
     })
     replaceDemoWithBoreas(db, hashPassword)
+    importPublicCreators(db)
   })
   tx()
 }
@@ -184,7 +210,7 @@ seed()
 export function publicUser(user, activeRole = user?.role) {
   if (!user) return null
   return {
-    id: user.id, email: user.email, phone: user.phone, displayName: user.display_name,
+    id: user.id, username: user.username, email: user.email, phone: user.phone, displayName: user.display_name,
     role: user.role, isSuper: Boolean(user.is_super), creatorId: user.creator_id, activeRole,
   }
 }

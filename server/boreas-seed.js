@@ -33,7 +33,7 @@ export function replaceDemoWithBoreas(db, hashPassword) {
     }
     db.prepare('UPDATE users SET display_name=?,creator_id=NULL WHERE id=?').run('Boreas天翼', maker.id)
 
-    const creatorResult = db.prepare(`INSERT INTO creators(user_id,name,bio,avatar,xhs_url,douyin_url,bilibili_url,makerworld_url,wechat_id,qq) VALUES (?,?,?,?,?,?,?,?,?,?)`).run(
+    const creatorResult = db.prepare(`INSERT INTO creators(platform,platform_uid,user_id,name,bio,avatar,xhs_url,douyin_url,bilibili_url,makerworld_url,wechat_id,qq) VALUES ('makerworld','69158104',?,?,?,?,?,?,?,?,?,?)`).run(
       admin.id, 'Boreas天翼', source.creator.bio || '', '/creators/boreas-tianyi.webp',
       XHS_PROFILE, '', BILIBILI_PROFILE, MAKERWORLD_PROFILE, '', '',
     )
@@ -42,7 +42,7 @@ export function replaceDemoWithBoreas(db, hashPassword) {
 
     const operatorInsert = db.prepare(`INSERT OR IGNORE INTO operators(id,name,name_en,rarity,profession,sub_profession,faction,position,avatar,prts_url,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
     const skinInsert = db.prepare(`INSERT OR IGNORE INTO skins(id,operator_id,name,image,source_url,sort_order) VALUES (?,?,?,?,?,?)`)
-    const propInsert = db.prepare(`INSERT INTO props(skin_id,creator_id,title,type,url,extraction_code,description,is_demo,created_at,updated_at) VALUES (?,?,?,?,?,?,?,0,?,?)`)
+    const propInsert = db.prepare(`INSERT INTO props(external_id,skin_id,creator_id,title,type,url,extraction_code,description,is_demo,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,0,?,?)`)
     const seenOperators = new Set()
     const seenSkins = new Set()
     source.works.forEach((work, index) => {
@@ -58,7 +58,7 @@ export function replaceDemoWithBoreas(db, hashPassword) {
       }
       const description = `来源：Boreas天翼 MakerWorld 公开作品。许可证：${work.license || '以原页面为准'}。${work.matchType === 'title-unconfirmed' ? '形态按作品标题收录，待进一步核对。' : ''}`
       const timestamp = work.createTime || new Date().toISOString()
-      propInsert.run(work.skin.id, creatorId, work.title, 'makerworld', work.url, '', description, timestamp, timestamp)
+      propInsert.run(String(work.id), work.skin.id, creatorId, work.title, 'makerworld', work.url, '', description, timestamp, timestamp)
     })
     db.prepare('INSERT INTO audit_logs(user_id,action,entity,entity_id,detail) VALUES (?,?,?,?,?)').run(admin.id, '导入公开作品', 'creator', creatorId, `Boreas天翼：${source.works.length} 件 MakerWorld 作品`)
     return { creatorId, works: source.works.length, operators: seenOperators.size, skins: seenSkins.size }
