@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { Boxes, Users, HeartHandshake, LayoutDashboard, ExternalLink, LogOut, LogIn, Shapes } from 'lucide-react'
+import { Boxes, Users, HeartHandshake, LayoutDashboard, LogOut, LogIn, Shapes } from 'lucide-react'
 import { toast } from 'sonner'
 import Logo from './Logo'
 import AuthDialog from './AuthDialog'
@@ -51,7 +51,6 @@ export default function Layout() {
           <div className="mobile-logo"><Logo compact /></div>
           <div className="system-status"><i /> BABELHUB SYSTEM <span>/</span> 数据已同步</div>
           <div className="top-actions">
-            <a href="https://prts.wiki/w/%E5%B9%B2%E5%91%98%E4%B8%80%E8%A7%88" target="_blank" rel="noreferrer">PRTS 数据源 <ExternalLink size={13} /></a>
             {user ? (
               <div className="user-chip">
                 <button className="user-name" onClick={() => user.role === 'user' ? toast.info(`欢迎，${user.displayName}`) : navigate('/studio')}>{user.displayName}<small>{user.activeRole === 'admin' ? '管理员' : user.activeRole === 'creator' ? '创作者' : '博士'}</small></button>
