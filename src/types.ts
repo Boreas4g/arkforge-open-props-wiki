@@ -1,4 +1,5 @@
 export type PropType = 'makerworld' | 'baidu'
+export type PropCategory = 'weapon' | 'accessory'
 
 export interface PropItem {
   id: number
@@ -8,6 +9,7 @@ export interface PropItem {
   creatorAvatar?: string
   title: string
   type: PropType
+  category: PropCategory
   url: string
   extractionCode: string
   description: string
@@ -85,6 +87,7 @@ export interface StudioProp {
   id: number
   title: string
   type: PropType
+  category: PropCategory
   url: string
   extractionCode: string
   description: string

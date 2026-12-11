@@ -110,7 +110,7 @@ function bootstrapData(visitorKey = '') {
   props.forEach(prop => {
     const dto = {
       id: prop.id, skinId: prop.skin_id, creatorId: prop.creator_id, creatorName: prop.creator_name,
-      creatorAvatar: prop.creator_avatar, title: prop.title, type: prop.type, url: prop.url,
+      creatorAvatar: prop.creator_avatar, title: prop.title, type: prop.type, category: prop.category, url: prop.url,
       extractionCode: prop.extraction_code, description: prop.description, isDemo: Boolean(prop.is_demo),
       updatedAt: prop.updated_at,
     }
@@ -165,8 +165,10 @@ function validateProp(body) {
   const data = {
     skinId: clean(body.skinId, 160), creatorId: Number(body.creatorId), title: clean(body.title, 100),
     type: body.type === 'baidu' ? 'baidu' : 'makerworld', url: clean(body.url, 1000),
+    category: body.category === 'weapon' ? 'weapon' : 'accessory',
     extractionCode: clean(body.extractionCode, 20), description: clean(body.description, 800),
   }
+  if (!['weapon', 'accessory'].includes(data.category)) return { error: '请选择武器或配饰分类' }
   if (!db.prepare('SELECT id FROM skins WHERE id=?').get(data.skinId)) return { error: '请选择有效的干员形态' }
   if (!db.prepare('SELECT id FROM creators WHERE id=?').get(data.creatorId)) return { error: '请选择有效的创作者' }
   if (data.title.length < 2) return { error: '道具名称至少需要 2 个字符' }
@@ -180,7 +182,7 @@ function overview(session) {
   const recent = db.prepare(`SELECT p.*,c.name AS creator_name,s.name AS skin_name,o.name AS operator_name,o.avatar AS operator_avatar FROM props p JOIN creators c ON c.id=p.creator_id JOIN skins s ON s.id=p.skin_id JOIN operators o ON o.id=s.operator_id ${creatorWhere} ORDER BY p.updated_at DESC LIMIT 500`).all()
   const logs = isAdmin ? db.prepare(`SELECT a.*,u.display_name FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 12`).all() : []
   return {
-    props: recent.map(row => ({ id: row.id, title: row.title, type: row.type, url: row.url, extractionCode: row.extraction_code, description: row.description, skinId: row.skin_id, creatorId: row.creator_id, creatorName: row.creator_name, skinName: row.skin_name, operatorName: row.operator_name, operatorAvatar: row.operator_avatar, updatedAt: row.updated_at })),
+    props: recent.map(row => ({ id: row.id, title: row.title, type: row.type, category: row.category, url: row.url, extractionCode: row.extraction_code, description: row.description, skinId: row.skin_id, creatorId: row.creator_id, creatorName: row.creator_name, skinName: row.skin_name, operatorName: row.operator_name, operatorAvatar: row.operator_avatar, updatedAt: row.updated_at })),
     logs: logs.map(row => ({ id: row.id, action: row.action, entity: row.entity, detail: row.detail, displayName: row.display_name, createdAt: row.created_at })),
   }
 }
@@ -371,7 +373,7 @@ function createProp(req, res, adminMode) {
   const parsed = validateProp({ ...req.body, creatorId: adminMode ? req.body.creatorId : req.session.user.creator_id })
   if (parsed.error) return fail(res, 422, parsed.error)
   const p = parsed.data
-  const result = db.prepare(`INSERT INTO props(skin_id,creator_id,title,type,url,extraction_code,description,is_demo,updated_at) VALUES (?,?,?,?,?,?,?,0,CURRENT_TIMESTAMP)`).run(p.skinId, p.creatorId, p.title, p.type, p.url, p.extractionCode, p.description)
+  const result = db.prepare(`INSERT INTO props(skin_id,creator_id,title,type,category,url,extraction_code,description,is_demo,updated_at) VALUES (?,?,?,?,?,?,?,?,0,CURRENT_TIMESTAMP)`).run(p.skinId, p.creatorId, p.title, p.type, p.category, p.url, p.extractionCode, p.description)
   audit(req.session.user.id, '新增道具', 'prop', result.lastInsertRowid, p.title)
   res.status(201).json({ data: { id: Number(result.lastInsertRowid), message: '开源道具已发布' } })
 }
@@ -383,12 +385,12 @@ function updateProp(req, res, adminMode) {
   if (!adminMode && current.creator_id !== req.session.user.creator_id) return fail(res, 403, '只能修改自己发布的道具')
   const parsed = validateProp({
     skinId: req.body.skinId ?? current.skin_id, creatorId: adminMode ? (req.body.creatorId ?? current.creator_id) : current.creator_id,
-    title: req.body.title ?? current.title, type: req.body.type ?? current.type, url: req.body.url ?? current.url,
+    title: req.body.title ?? current.title, type: req.body.type ?? current.type, category: req.body.category ?? current.category, url: req.body.url ?? current.url,
     extractionCode: req.body.extractionCode ?? current.extraction_code, description: req.body.description ?? current.description,
   })
   if (parsed.error) return fail(res, 422, parsed.error)
   const p = parsed.data
-  db.prepare(`UPDATE props SET skin_id=?,creator_id=?,title=?,type=?,url=?,extraction_code=?,description=?,is_demo=0,updated_at=CURRENT_TIMESTAMP WHERE id=?`).run(p.skinId, p.creatorId, p.title, p.type, p.url, p.extractionCode, p.description, id)
+  db.prepare(`UPDATE props SET skin_id=?,creator_id=?,title=?,type=?,category=?,url=?,extraction_code=?,description=?,is_demo=0,updated_at=CURRENT_TIMESTAMP WHERE id=?`).run(p.skinId, p.creatorId, p.title, p.type, p.category, p.url, p.extractionCode, p.description, id)
   audit(req.session.user.id, '更新道具', 'prop', id, p.title)
   res.json({ data: { id, message: '道具信息已更新' } })
 }

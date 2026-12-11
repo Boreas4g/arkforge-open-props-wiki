@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import Modal from './Modal'
 import { api, json } from '@/lib/api'
 import { useApp } from '@/context/AppContext'
-import type { PropType, StudioProp } from '@/types'
+import type { PropCategory, PropType, StudioProp } from '@/types'
 
 export default function PropEditor({ open, onClose, prop, adminMode, onSaved }: { open: boolean; onClose: () => void; prop: StudioProp | null; adminMode: boolean; onSaved: () => Promise<void> }) {
   const { data, user } = useApp()
@@ -14,6 +14,7 @@ export default function PropEditor({ open, onClose, prop, adminMode, onSaved }: 
   const [creatorId, setCreatorId] = useState(0)
   const [title, setTitle] = useState('')
   const [type, setType] = useState<PropType>('makerworld')
+  const [category, setCategory] = useState<PropCategory>('accessory')
   const [url, setUrl] = useState('')
   const [extractionCode, setExtractionCode] = useState('')
   const [description, setDescription] = useState('')
@@ -27,6 +28,7 @@ export default function PropEditor({ open, onClose, prop, adminMode, onSaved }: 
     setCreatorId(prop?.creatorId || user?.creatorId || data?.creators[0]?.id || 0)
     setTitle(prop?.title || '')
     setType(prop?.type || 'makerworld')
+    setCategory(prop?.category || 'accessory')
     setUrl(prop?.url || '')
     setExtractionCode(prop?.extractionCode || '')
     setDescription(prop?.description || '')
@@ -44,7 +46,7 @@ export default function PropEditor({ open, onClose, prop, adminMode, onSaved }: 
     setError('')
     try {
       const base = adminMode ? '/admin/props' : '/creator/props'
-      await api(prop ? `${base}/${prop.id}` : base, json(prop ? 'PATCH' : 'POST', { skinId, creatorId, title, type, url, extractionCode, description }))
+      await api(prop ? `${base}/${prop.id}` : base, json(prop ? 'PATCH' : 'POST', { skinId, creatorId, title, type, category, url, extractionCode, description }))
       await onSaved()
       toast.success(prop ? '道具链接已更新' : '新道具已发布到干员档案')
       onClose()
@@ -61,6 +63,7 @@ export default function PropEditor({ open, onClose, prop, adminMode, onSaved }: 
         </div>
         {adminMode && <label>署名创作者<select value={creatorId} onChange={e => setCreatorId(Number(e.target.value))}>{data?.creators.map(creator => <option key={creator.id} value={creator.id}>{creator.name}</option>)}</select></label>}
         <label>道具名称<input value={title} onChange={e => setTitle(e.target.value)} placeholder="例如：影霄·佩剑分色打印组件" minLength={2} required /></label>
+        <label>项目分类<select value={category} onChange={e => setCategory(e.target.value as PropCategory)}><option value="weapon">武器</option><option value="accessory">配饰</option></select></label>
         <div className="link-type-picker">
           <button type="button" className={type === 'makerworld' ? 'active' : ''} onClick={() => setType('makerworld')}><Box size={19} /><span>MakerWorld<small>模型托管页面链接</small></span></button>
           <button type="button" className={type === 'baidu' ? 'active' : ''} onClick={() => setType('baidu')}><CloudDownload size={19} /><span>百度网盘<small>分享链接与提取码</small></span></button>

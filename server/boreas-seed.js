@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { classifyProp } from './prop-category.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const MAKERWORLD_PROFILE = 'https://makerworld.com.cn/zh/@user_69158104/upload'
@@ -42,7 +43,7 @@ export function replaceDemoWithBoreas(db, hashPassword) {
 
     const operatorInsert = db.prepare(`INSERT OR IGNORE INTO operators(id,name,name_en,rarity,profession,sub_profession,faction,position,avatar,prts_url,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
     const skinInsert = db.prepare(`INSERT OR IGNORE INTO skins(id,operator_id,name,image,source_url,sort_order) VALUES (?,?,?,?,?,?)`)
-    const propInsert = db.prepare(`INSERT INTO props(external_id,skin_id,creator_id,title,type,url,extraction_code,description,is_demo,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,0,?,?)`)
+    const propInsert = db.prepare(`INSERT INTO props(external_id,skin_id,creator_id,title,type,category,url,extraction_code,description,is_demo,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,0,?,?)`)
     const seenOperators = new Set()
     const seenSkins = new Set()
     source.works.forEach((work, index) => {
@@ -58,7 +59,7 @@ export function replaceDemoWithBoreas(db, hashPassword) {
       }
       const description = `来源：Boreas天翼 MakerWorld 公开作品。许可证：${work.license || '以原页面为准'}。${work.matchType === 'title-unconfirmed' ? '形态按作品标题收录，待进一步核对。' : ''}`
       const timestamp = work.createTime || new Date().toISOString()
-      propInsert.run(String(work.id), work.skin.id, creatorId, work.title, 'makerworld', work.url, '', description, timestamp, timestamp)
+      propInsert.run(String(work.id), work.skin.id, creatorId, work.title, 'makerworld', classifyProp(work.title), work.url, '', description, timestamp, timestamp)
     })
     db.prepare('INSERT INTO audit_logs(user_id,action,entity,entity_id,detail) VALUES (?,?,?,?,?)').run(admin.id, '导入公开作品', 'creator', creatorId, `Boreas天翼：${source.works.length} 件 MakerWorld 作品`)
     return { creatorId, works: source.works.length, operators: seenOperators.size, skins: seenSkins.size }

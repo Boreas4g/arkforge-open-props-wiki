@@ -5,6 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { replaceDemoWithBoreas } from './boreas-seed.js'
 import { importPublicCreators } from './creator-import.js'
+import { backfillPropCategories } from './prop-category.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const dataDir = path.join(here, 'data')
@@ -73,6 +74,7 @@ CREATE TABLE IF NOT EXISTS props (
   creator_id INTEGER NOT NULL,
   title TEXT NOT NULL,
   type TEXT NOT NULL CHECK(type IN ('makerworld','baidu')),
+  category TEXT NOT NULL DEFAULT 'accessory' CHECK(category IN ('weapon','accessory')),
   url TEXT NOT NULL,
   extraction_code TEXT NOT NULL DEFAULT '',
   description TEXT NOT NULL DEFAULT '',
@@ -147,6 +149,11 @@ if (!db.pragma('table_info(props)').some(column => column.name === 'external_id'
   }
 }
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_props_external_id ON props(external_id)')
+if (!db.pragma('table_info(props)').some(column => column.name === 'category')) {
+  db.exec("ALTER TABLE props ADD COLUMN category TEXT NOT NULL DEFAULT 'accessory'")
+  backfillPropCategories(db)
+}
+db.exec('CREATE INDEX IF NOT EXISTS idx_props_category ON props(category)')
 
 export function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex')

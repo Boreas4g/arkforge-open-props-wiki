@@ -3,6 +3,40 @@ import { ExternalLink, Heart, PackageOpen, Box, CloudDownload, ArrowUpRight, Cop
 import { toast } from 'sonner'
 import Modal from './Modal'
 import { useApp } from '@/context/AppContext'
+import type { PropCategory, PropItem } from '@/types'
+
+function PropGroup({ category, title, english, items, openCreator, copyCode }: {
+  category: PropCategory
+  title: string
+  english: string
+  items: PropItem[]
+  openCreator: (id: number) => void
+  copyCode: (code: string) => void
+}) {
+  if (!items.length) return null
+  return (
+    <section className="prop-group" data-category={category}>
+      <div className="prop-group-heading"><div><span>{english}</span><h3>{title}</h3></div><strong>{String(items.length).padStart(2, '0')}</strong></div>
+      <div className="prop-list">
+        {items.map(prop => (
+          <article className="prop-row" key={prop.id}>
+            <div className="prop-type-icon">{prop.type === 'makerworld' ? <Box size={22} /> : <CloudDownload size={22} />}</div>
+            <div className="prop-main">
+              <div className="prop-labels"><span>{prop.type === 'makerworld' ? 'MAKERWORLD' : '百度网盘'}</span>{prop.isDemo && <i>演示项目</i>}</div>
+              <h4>{prop.title}</h4>
+              <button className="creator-inline" onClick={() => openCreator(prop.creatorId)}>BY {prop.creatorName}<ArrowUpRight size={12} /></button>
+              <p>{prop.description}</p>
+            </div>
+            <div className="prop-actions">
+              {prop.extractionCode && <button className="extract-code" onClick={() => copyCode(prop.extractionCode)}>提取码 {prop.extractionCode}<Copy size={12} /></button>}
+              <a className="button primary" href={prop.url} target="_blank" rel="noreferrer">获取图纸<ExternalLink size={14} /></a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
 
 export default function OperatorDialog() {
   const { selectedOperator: operator, closeOperator, openCreator, wishedSkinIds, toggleWish } = useApp()
@@ -56,22 +90,9 @@ export default function OperatorDialog() {
           <div className="skin-resource-detail">
             <div className="detail-heading"><div><span>SELECTED FORM</span><h3>{activeSkin?.name}</h3></div><span>{activeSkin?.props.length ? 'OPEN SOURCED' : 'AWAITING MAKER'}</span></div>
             {activeSkin?.props.length ? (
-              <div className="prop-list">
-                {activeSkin.props.map(prop => (
-                  <article className="prop-row" key={prop.id}>
-                    <div className="prop-type-icon">{prop.type === 'makerworld' ? <Box size={22} /> : <CloudDownload size={22} />}</div>
-                    <div className="prop-main">
-                      <div className="prop-labels"><span>{prop.type === 'makerworld' ? 'MAKERWORLD' : '百度网盘'}</span>{prop.isDemo && <i>演示项目</i>}</div>
-                      <h4>{prop.title}</h4>
-                      <button className="creator-inline" onClick={() => openCreator(prop.creatorId)}>BY {prop.creatorName}<ArrowUpRight size={12} /></button>
-                      <p>{prop.description}</p>
-                    </div>
-                    <div className="prop-actions">
-                      {prop.extractionCode && <button className="extract-code" onClick={() => copyCode(prop.extractionCode)}>提取码 {prop.extractionCode}<Copy size={12} /></button>}
-                      <a className="button primary" href={prop.url} target="_blank" rel="noreferrer">获取图纸<ExternalLink size={14} /></a>
-                    </div>
-                  </article>
-                ))}
+              <div className="prop-groups">
+                <PropGroup category="weapon" title="武器" english="WEAPONS" items={activeSkin.props.filter(prop => prop.category === 'weapon')} openCreator={openCreator} copyCode={copyCode} />
+                <PropGroup category="accessory" title="配饰" english="ACCESSORIES" items={activeSkin.props.filter(prop => prop.category === 'accessory')} openCreator={openCreator} copyCode={copyCode} />
               </div>
             ) : (
               <div className="empty-resource">

@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { classifyProp } from './prop-category.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
@@ -11,9 +12,9 @@ export function importPublicCreators(db) {
       ON CONFLICT(platform_uid) DO UPDATE SET name=excluded.name,bio=excluded.bio,avatar=excluded.avatar,makerworld_url=excluded.makerworld_url`)
     const operatorInsert = db.prepare(`INSERT OR IGNORE INTO operators(id,name,name_en,rarity,profession,sub_profession,faction,position,avatar,prts_url,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
     const skinInsert = db.prepare(`INSERT OR IGNORE INTO skins(id,operator_id,name,image,source_url,sort_order) VALUES (?,?,?,?,?,?)`)
-    const propInsert = db.prepare(`INSERT INTO props(external_id,skin_id,creator_id,title,type,url,extraction_code,description,is_demo,created_at,updated_at)
-      VALUES (?,?,?,?,?,?,?,?,0,?,?)
-      ON CONFLICT(external_id) DO UPDATE SET skin_id=excluded.skin_id,creator_id=excluded.creator_id,title=excluded.title,url=excluded.url,description=excluded.description,is_demo=0,updated_at=CURRENT_TIMESTAMP`)
+    const propInsert = db.prepare(`INSERT INTO props(external_id,skin_id,creator_id,title,type,category,url,extraction_code,description,is_demo,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,0,?,?)
+      ON CONFLICT(external_id) DO UPDATE SET skin_id=excluded.skin_id,creator_id=excluded.creator_id,title=excluded.title,type=excluded.type,category=excluded.category,url=excluded.url,description=excluded.description,is_demo=0,updated_at=CURRENT_TIMESTAMP`)
     const creatorIds = new Map()
     source.creators.forEach(profile => {
       creatorInsert.run(String(profile.uid), profile.name, profile.bio || '', profile.avatar || '', profile.profileUrl)
@@ -37,7 +38,7 @@ export function importPublicCreators(db) {
       const creatorName = source.creators.find(profile => profile.key === work.creatorKey)?.name || 'MakerWorld 创作者'
       const description = `来源：${creatorName} MakerWorld 公开作品。许可证：${work.license || '以原页面为准'}。${work.matchType === 'related-archive' ? '作为相关角色／道具档案收录。' : ''}`
       const timestamp = work.createTime || new Date().toISOString()
-      propInsert.run(String(work.id), work.skin.id, creatorId, work.title, 'makerworld', work.url, '', description, timestamp, timestamp)
+      propInsert.run(String(work.id), work.skin.id, creatorId, work.title, 'makerworld', classifyProp(work.title), work.url, '', description, timestamp, timestamp)
     })
     return { creators: creatorIds.size, works: source.works.length, operators: seenOperators.size, skins: seenSkins.size }
   })()

@@ -207,6 +207,11 @@ select:hover, select:focus { border-color: var(--signal); }
 .detail-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .detail-heading span { color: var(--paper-1); font-family: var(--font-mono); font-size: 8px; letter-spacing: .08em; }
 .detail-heading h3 { margin: 3px 0 0; font-size: 18px; }
+.prop-group + .prop-group { margin-top: 24px; border-top: 1px solid var(--paper-1); }
+.prop-group-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 4px 0 10px; border-bottom: 2px solid var(--signal); }
+.prop-group-heading div > span { color: var(--signal); font-family: var(--font-mono); font-size: 8px; letter-spacing: .12em; }
+.prop-group-heading h3 { margin: 2px 0 0; font-family: var(--font-display); font-size: 17px; }
+.prop-group-heading > strong { color: var(--paper-1); font-family: var(--font-display); font-size: 22px; line-height: 1; }
 .prop-list { display: flex; flex-direction: column; }
 .prop-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 13px; padding: 17px 0; border-top: 1px solid var(--line); }
 .prop-type-icon { padding-top: 3px; color: var(--signal); }
