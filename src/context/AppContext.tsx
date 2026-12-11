@@ -102,7 +102,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     openCreator: (id: number) => { setOperatorId(null); navigate('/creators/' + id) },
     closeCreator: () => setCreatorId(null),
     refresh, toggleWish,
-  }), [data, user, loading, error, authOpen, unreadCount, operatorId, creatorId, refresh, toggleWish, refreshInbox])
+  }), [data, user, loading, error, authOpen, unreadCount, operatorId, creatorId, refresh, toggleWish, refreshInbox, navigate])
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }

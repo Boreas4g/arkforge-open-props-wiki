@@ -1,8 +1,9 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Search, RotateCcw, ArrowDown, Box, Users, HeartHandshake, ChevronDown } from 'lucide-react'
+import { Search, RotateCcw, ArrowDown, Box, Users, HeartHandshake, ChevronDown, SlidersHorizontal } from 'lucide-react'
 import OperatorCard from '@/components/OperatorCard'
 import { useApp } from '@/context/AppContext'
+import { useInfiniteLoad } from '@/hooks/use-infinite-load'
 import type { Operator } from '@/types'
 
 const professions = ['先锋', '近卫', '重装', '狙击', '术师', '医疗', '辅助', '特种']
@@ -30,6 +31,7 @@ export default function Home() {
   const [params, setParams] = useSearchParams()
   const [factionOpen, setFactionOpen] = useState(false)
   const [factionSearch, setFactionSearch] = useState('')
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const factionRef = useRef<HTMLDivElement>(null)
   const query = params.get('q') || ''
   const deferredSearch = useDeferredValue(query)
@@ -72,7 +74,8 @@ export default function Home() {
     else next.set(key, value)
   })
   const reset = () => { setFactionOpen(false); setFactionSearch(''); setParams(new URLSearchParams(), { replace: true }) }
-  const loadMore = () => { const next = new URLSearchParams(params); next.set('limit', String(limit + 60)); setParams(next, { replace: true }) }
+  const loadMore = useCallback(() => { const next = new URLSearchParams(params); next.set('limit', String(limit + 60)); setParams(next, { replace: true }) }, [params, limit, setParams])
+  const activeCount = selectedProfessions.length + selectedFactions.length + (rarity !== '全部' ? 1 : 0) + (status !== 'all' ? 1 : 0)
 
   const factionCounts = useMemo(() => {
     const counts = new Map<string, number>()
@@ -102,6 +105,7 @@ export default function Home() {
       return a.id.localeCompare(b.id, 'en', { numeric: true })
     })
   }, [data, deferredSearch, selectedProfessions, selectedFactions, rarity, status, archiveSort])
+  const loadSentinel = useInfiniteLoad(limit < filtered.length, loadMore)
 
   return (
     <div className="archive-page page-pad">
@@ -118,7 +122,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="filter-deck" aria-label="干员筛选">
+      <div className="mobile-filter-bar">
+        <button className="mobile-filter-button" onClick={() => setMobileFiltersOpen(true)} aria-expanded={mobileFiltersOpen} aria-controls="archive-filters"><SlidersHorizontal size={15} />筛选{activeCount > 0 && <b>{activeCount}</b>}</button>
+        <span>{activeCount ? `已选 ${activeCount} 项` : '全部干员'}</span>
+      </div>
+      {mobileFiltersOpen && <button className="mobile-filter-backdrop" aria-label="关闭筛选" onClick={() => setMobileFiltersOpen(false)} />}
+      <section id="archive-filters" className={`filter-deck ${mobileFiltersOpen ? 'mobile-open' : ''}`} aria-label="干员筛选">
+        <div className="mobile-filter-sheet-head"><b>筛选干员</b><button onClick={() => setMobileFiltersOpen(false)}>完成</button></div>
         <div className="filter-block">
           <span className="filter-block-label">职业 <small>CLASS</small></span>
           <div className="filter-chips">
@@ -156,7 +166,8 @@ export default function Home() {
             </div>
           )}
         </div>
-              </section>
+        <div className="mobile-filter-reset"><button className="reset-button" onClick={reset}><RotateCcw size={14} />重置全部筛选</button></div>
+      </section>
 
       <div className="archive-toolbar">
         <div><i className="legend-open" /> 已开源 <i className="legend-trial" /> 试打中 <i className="legend-build" /> 制作中 <i className="legend-plan" /> 规划中</div>
@@ -168,6 +179,7 @@ export default function Home() {
       ) : filtered.length ? (
         <>
           <div className="operator-grid">{filtered.slice(0, limit).map((op, index) => <OperatorCard key={op.id} operator={op} index={index} onClick={() => openOperator(op.id)} />)}</div>
+          <div className="load-sentinel" ref={loadSentinel} aria-hidden="true" />
           <div className="load-more"><span>已显示 {Math.min(limit, filtered.length)} / {filtered.length}</span>{limit < filtered.length && <button className="button secondary" onClick={loadMore}>加载更多干员<ArrowDown size={16} /></button>}</div>
         </>
       ) : <div className="page-empty"><Search size={32} /><h2>没有匹配的干员</h2><p>试着减少筛选条件，或在顶部搜索栏换一个关键词。</p><button className="button secondary" onClick={reset}>清空筛选</button></div>}

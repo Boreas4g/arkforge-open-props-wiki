@@ -754,3 +754,61 @@ input.toolbox-field:focus { outline: 0; box-shadow: inset 0 0 0 1px rgba(79,159,
   .wish-search { margin-bottom: 8px; }
   .wishes-page .split-heading { gap: 8px; padding-bottom: 18px; }
 }
+
+/* 所有进度条统一加粗一倍（2x） */
+.sidebar-meter > div { height: 8px !important; border-radius: 99px; }
+.operator-progress { height: 8px !important; }
+.art-completion > div { height: 8px !important; }
+.wish-meter { height: 8px !important; }
+.wish-number > div { height: 4px !important; }
+@media (max-width: 820px) { .operator-progress { height: 6px !important; } }
+
+/* 许愿右侧：作者认领 / 接单入口 */
+.wish-side { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 8px; }
+.wish-side-action { min-height: 28px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 4px; background: rgba(233,238,243,.05); color: #9aa8b3; font-size: 9.5px; white-space: nowrap; }
+.wish-side-action:hover { background: rgba(79,159,206,.14); color: var(--signal-hi); }
+.wish-side-action:first-child { background: rgba(201,164,92,.08); color: #d8bd87; }
+.wish-side-action:first-child:hover { background: rgba(201,164,92,.16); color: var(--amber); }
+@media (max-width: 820px) {
+  .wish-side { display: flex !important; flex-direction: row; grid-column: 1 / -1; padding: 2px 0 0; }
+  .wish-side-action { flex: 1; }
+}
+
+/* 认领 / 接单弹窗 */
+.wish-contact-dialog { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 20px; }
+.wish-contact-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 6px; background: rgba(0,0,0,.2); }
+.wish-contact-modes button { min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; border: 0; border-radius: 4px; background: transparent; color: #8d9ba6; font-size: 10.5px; }
+.wish-contact-modes button.active { background: rgba(79,159,206,.16); color: var(--signal-hi); box-shadow: inset 0 0 0 1px rgba(79,159,206,.28); }
+.wish-contact-note { margin: 0; color: #8d9ba6; font-size: 10.5px; line-height: 1.8; }
+.wish-contact-field { display: flex; flex-direction: column; gap: 5px; color: #9aa8b3; font-size: 10px; }
+.wish-contact-field span { display: flex; justify-content: space-between; }
+.wish-contact-field em { color: #5f6e79; font-style: normal; font-family: var(--font-mono); font-size: 8px; }
+.wish-contact-field input, .wish-contact-field textarea { width: 100%; padding: 9px 10px; border: 0; border-radius: 5px; background: rgba(0,0,0,.24); color: var(--paper-0); font-size: 11px; box-shadow: inset 0 0 0 1px rgba(233,238,243,.06); resize: vertical; }
+.wish-contact-field input:focus, .wish-contact-field textarea:focus { outline: 0; box-shadow: inset 0 0 0 1px rgba(79,159,206,.45); }
+.wish-contact-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+
+/* 移动端筛选抽屉 */
+.mobile-filter-bar, .mobile-filter-backdrop, .mobile-filter-sheet-head, .mobile-filter-reset { display: none; }
+.load-sentinel { width: 100%; height: 1px; }
+.derivative-grid .load-sentinel, .derivative-grid .load-more { grid-column: 1 / -1; }
+@media (max-width: 820px) {
+  .mobile-filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 0; padding: 8px 10px; border-radius: 6px; background: rgba(233,238,243,.035); }
+  .mobile-filter-bar > span { color: #66757f; font-size: 9px; }
+  .mobile-filter-button { min-height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 4px; background: rgba(79,159,206,.13); color: var(--signal-hi); font-size: 11px; }
+  .mobile-filter-button b { min-width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 99px; background: var(--signal); color: #07131b; font-family: var(--font-mono); font-size: 8px; }
+  .filter-deck { display: none; }
+  .filter-deck.mobile-open { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; max-height: 88dvh; overflow-y: auto; padding: 14px 14px calc(18px + env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; background: linear-gradient(180deg, #15222c, #0f1921 80%); box-shadow: 0 -30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07); }
+  .filter-deck.mobile-open .filter-block { flex-direction: column; gap: 6px; padding: 9px 0; }
+  .filter-deck.mobile-open .filter-block-label { flex: 0 0 auto; padding-top: 0; }
+  .mobile-filter-sheet-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid rgba(233,238,243,.07); }
+  .mobile-filter-sheet-head b { font-size: 13px; }
+  .mobile-filter-sheet-head button { min-height: 30px; padding: 0 10px; border: 0; border-radius: 4px; background: rgba(79,159,206,.15); color: var(--signal-hi); font-size: 10px; }
+  .mobile-filter-reset { display: block; padding-top: 8px; border-top: 1px solid rgba(233,238,243,.06); }
+  .mobile-filter-backdrop { display: block; position: fixed; inset: 0; z-index: 65; border: 0; background: rgba(5,9,13,.6); backdrop-filter: blur(4px); }
+}
+
+@supports (height: 8px) {
+  .wishes-page .wish-row .wish-meter { height: 8px !important; }
+}
+.wish-side { flex-direction: row !important; align-items: center; justify-content: flex-start; padding: 0 !important; }
+.wish-side-action { min-height: 26px; padding: 0 9px; }

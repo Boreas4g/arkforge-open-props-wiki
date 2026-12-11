@@ -322,6 +322,19 @@ app.post('/api/auth/switch', requireAuth, (req, res) => {
   res.json({ data: publicUser(req.session.user, role) })
 })
 
+app.post('/api/wishes/:skinId/claims', (req, res) => {
+  const skinId = clean(req.params.skinId, 160)
+  const kind = req.body.kind === 'commission' ? 'commission' : 'claim'
+  const contact = clean(req.body.contact, 160)
+  const message = clean(req.body.message, 800)
+  if (!db.prepare('SELECT id FROM skins WHERE id=?').get(skinId)) return fail(res, 404, '未找到该皮肤')
+  if (contact.length < 2) return fail(res, 422, '请填写可联系到你的方式（QQ / 微信 / 邮箱）')
+  const session = sessionFor(req)
+  const visitorKey = clean(req.headers['x-visitor-id'], 100)
+  const result = db.prepare('INSERT INTO wish_claims(skin_id,kind,contact,message,visitor_key,user_id) VALUES (?,?,?,?,?,?)').run(skinId, kind, contact, message, visitorKey, session?.user.id || null)
+  res.status(201).json({ data: { id: result.lastInsertRowid, kind, message: kind === 'claim' ? '认领信息已记录，我们会与您联系' : '接单意向已记录，我们会与您联系' } })
+})
+
 app.post('/api/wishes/:skinId', (req, res) => {
   const skinId = clean(req.params.skinId, 160)
   const visitorKey = clean(req.headers['x-visitor-id'], 100)

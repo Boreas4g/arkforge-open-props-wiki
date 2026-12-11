@@ -1,11 +1,16 @@
-import { ArrowUpRight, Shapes, PackageOpen } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { ArrowUpRight, Shapes, PackageOpen, ArrowDown } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
+import { useInfiniteLoad } from '@/hooks/use-infinite-load'
 
 export default function Derivatives() {
   const { data, openOperator } = useApp()
   const derivatives = data?.derivatives || []
   const projectCount = derivatives.reduce((sum, item) => sum + item.projectCount, 0)
   const creatorCount = new Set(derivatives.flatMap(item => item.skins.flatMap(skin => skin.props.map(prop => prop.creatorId)))).size
+  const [visible, setVisible] = useState(6)
+  const loadMore = useCallback(() => setVisible(count => Math.min(count + 6, derivatives.length)), [derivatives.length])
+  const sentinel = useInfiniteLoad(visible < derivatives.length, loadMore)
   return (
     <div className="page-pad derivatives-page">
       <section className="page-heading split-heading">
@@ -18,7 +23,7 @@ export default function Derivatives() {
         <div><strong>{creatorCount}</strong><span>相关创作者</span></div>
       </div>
       {derivatives.length ? <div className="derivative-grid">
-        {derivatives.map((item, index) => (
+        {derivatives.slice(0, visible).map((item, index) => (
           <button className="derivative-card" key={item.id} onClick={() => openOperator(item.id)}>
             <div className="derivative-cover">
               <img src={item.avatar} alt={`${item.name}衍生品封面`} />
@@ -33,6 +38,8 @@ export default function Derivatives() {
             </div>
           </button>
         ))}
+        <div className="load-sentinel" ref={sentinel} aria-hidden="true" />
+        {visible < derivatives.length && <div className="load-more"><span>已显示 {visible} / {derivatives.length}</span><button className="button secondary" onClick={loadMore}>加载更多衍生品<ArrowDown size={15} /></button></div>}
       </div> : <div className="page-empty"><Shapes size={32} /><h2>衍生品正在整理</h2><p>新的衍生内容会在分类确认后出现在这里。</p></div>}
     </div>
   )
