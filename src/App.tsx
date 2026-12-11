@@ -2,6 +2,7 @@ import { Link, Route, Routes } from 'react-router'
 import Layout from '@/components/Layout'
 import Home from '@/pages/Home'
 import Creators from '@/pages/Creators'
+import Derivatives from '@/pages/Derivatives'
 import Wishes from '@/pages/Wishes'
 import Studio from '@/pages/Studio'
 
@@ -10,6 +11,7 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/derivatives" element={<Derivatives />} />
         <Route path="/creators" element={<Creators />} />
         <Route path="/wishes" element={<Wishes />} />
         <Route path="/studio" element={<Studio />} />

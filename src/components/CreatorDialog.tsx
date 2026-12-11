@@ -16,7 +16,7 @@ export default function CreatorDialog() {
   }, [creator])
   const projects = useMemo(() => {
     if (!creator || !data) return []
-    return data.operators.flatMap(op => op.skins.flatMap(skin => skin.props.filter(prop => prop.creatorId === creator.id).map(prop => ({ ...prop, operatorId: op.id, operatorName: op.name, skinName: skin.name }))))
+    return [...data.operators, ...data.derivatives].flatMap(op => op.skins.flatMap(skin => skin.props.filter(prop => prop.creatorId === creator.id).map(prop => ({ ...prop, operatorId: op.id, operatorName: op.name, skinName: skin.name }))))
   }, [creator, data])
   if (!creator) return null
   const copy = async (value: string, label: string) => {
@@ -36,7 +36,7 @@ export default function CreatorDialog() {
           <div className="creator-avatar-wrap"><img src={creator.avatar} alt={`${creator.name}头像`} /><span>VERIFIED MAKER</span></div>
           <h2>{creator.name}</h2>
           <p>{creator.bio || '这位创作者还没有填写个人介绍。'}</p>
-          <div className="maker-stats"><div><strong>{projects.length}</strong><span>开源项目</span></div><div><strong>{new Set(projects.map(item => item.operatorId)).size}</strong><span>相关干员</span></div></div>
+          <div className="maker-stats"><div><strong>{projects.length}</strong><span>开源项目</span></div><div><strong>{new Set(projects.map(item => item.operatorId)).size}</strong><span>关联档案</span></div></div>
           <div className="social-links">
             {socials.map(({ label, url, icon: Icon }) => <a key={label} href={url} target="_blank" rel="noreferrer"><Icon size={16} />{label}<ExternalLink size={12} /></a>)}
           </div>

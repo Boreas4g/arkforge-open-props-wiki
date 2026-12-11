@@ -8,7 +8,7 @@ import type { PropCategory, PropType, StudioProp } from '@/types'
 
 export default function PropEditor({ open, onClose, prop, adminMode, onSaved }: { open: boolean; onClose: () => void; prop: StudioProp | null; adminMode: boolean; onSaved: () => Promise<void> }) {
   const { data, user } = useApp()
-  const initialOperator = useMemo(() => data?.operators.find(op => op.skins.some(skin => skin.id === prop?.skinId))?.id || data?.operators[0]?.id || '', [data, prop])
+  const initialOperator = useMemo(() => [...(data?.operators || []), ...(data?.derivatives || [])].find(op => op.skins.some(skin => skin.id === prop?.skinId))?.id || data?.operators[0]?.id || data?.derivatives[0]?.id || '', [data, prop])
   const [operatorId, setOperatorId] = useState(initialOperator)
   const [skinId, setSkinId] = useState('')
   const [creatorId, setCreatorId] = useState(0)
@@ -34,7 +34,7 @@ export default function PropEditor({ open, onClose, prop, adminMode, onSaved }: 
     setDescription(prop?.description || '')
     setError('')
   }, [open, prop, initialOperator, user, data])
-  const operator = data?.operators.find(op => op.id === operatorId)
+  const operator = [...(data?.operators || []), ...(data?.derivatives || [])].find(op => op.id === operatorId)
   const skins = operator?.skins || []
   useEffect(() => {
     if (open && skins.length && !skins.some(skin => skin.id === skinId)) setSkinId(skins[0].id)
@@ -58,7 +58,7 @@ export default function PropEditor({ open, onClose, prop, adminMode, onSaved }: 
     <Modal open={open} onClose={onClose} title={prop ? '编辑开源道具' : '发布开源道具'} description="链接将立即显示在对应干员形态下" size="md">
       <form className="form-stack prop-editor" onSubmit={submit}>
         <div className="form-grid-2">
-          <label>干员<select value={operatorId} onChange={e => setOperatorId(e.target.value)}>{data?.operators.map(op => <option key={op.id} value={op.id}>{op.name} / {op.profession}</option>)}</select></label>
+          <label>干员／衍生品<select value={operatorId} onChange={e => setOperatorId(e.target.value)}>{[...(data?.operators || []), ...(data?.derivatives || [])].map(op => <option key={op.id} value={op.id}>{op.name} / {op.profession}</option>)}</select></label>
           <label>形态<select value={skinId} onChange={e => setSkinId(e.target.value)} required>{skins.map(skin => <option key={skin.id} value={skin.id}>{skin.name}{skin.props.length ? `（已有 ${skin.props.length} 项）` : '（等待开源）'}</option>)}</select></label>
         </div>
         {adminMode && <label>署名创作者<select value={creatorId} onChange={e => setCreatorId(Number(e.target.value))}>{data?.creators.map(creator => <option key={creator.id} value={creator.id}>{creator.name}</option>)}</select></label>}

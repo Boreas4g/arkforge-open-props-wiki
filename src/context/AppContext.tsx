@@ -78,7 +78,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AppContextValue>(() => ({
     data, user, loading, error, authOpen,
-    selectedOperator: data?.operators.find(op => op.id === operatorId) || null,
+    selectedOperator: data?.operators.find(op => op.id === operatorId) || data?.derivatives.find(op => op.id === operatorId) || null,
     selectedCreator: data?.creators.find(creator => creator.id === creatorId) || null,
     wishedSkinIds: new Set(data?.wishedSkinIds || []),
     setAuthOpen, setUser,

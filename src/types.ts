@@ -78,6 +78,7 @@ export interface User {
 
 export interface BootstrapData {
   operators: Operator[]
+  derivatives: Operator[]
   creators: Creator[]
   wishedSkinIds: string[]
   stats: { operators: number; skins: number; projects: number; creators: number; wishes: number }

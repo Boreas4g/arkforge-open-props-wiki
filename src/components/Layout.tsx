@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { Boxes, Users, HeartHandshake, LayoutDashboard, ExternalLink, LogOut, LogIn } from 'lucide-react'
+import { Boxes, Users, HeartHandshake, LayoutDashboard, ExternalLink, LogOut, LogIn, Shapes } from 'lucide-react'
 import { toast } from 'sonner'
 import Logo from './Logo'
 import AuthDialog from './AuthDialog'
@@ -9,6 +9,7 @@ import { logoutRequest, useApp } from '@/context/AppContext'
 
 const navItems = [
   { to: '/', label: '干员图鉴', en: 'ARCHIVE', icon: Boxes, end: true },
+  { to: '/derivatives', label: '衍生品', en: 'DERIVATIVES', icon: Shapes },
   { to: '/creators', label: '创作者', en: 'MAKERS', icon: Users },
   { to: '/wishes', label: '许愿清单', en: 'WISHES', icon: HeartHandshake },
   { to: '/studio', label: '工作台', en: 'WORKSPACE', icon: LayoutDashboard },

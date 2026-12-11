@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext'
 export default function Wishes() {
   const { data, openOperator, wishedSkinIds, toggleWish } = useApp()
   const [search, setSearch] = useState('')
-  const wishes = useMemo(() => (data?.operators || []).flatMap(op => op.skins.filter(skin => !skin.props.length).map(skin => ({ operator: op, skin }))).filter(item => !search || `${item.operator.name}${item.skin.name}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => b.skin.wishCount - a.skin.wishCount), [data, search])
+  const wishes = useMemo(() => [...(data?.operators || []), ...(data?.derivatives || [])].flatMap(op => op.skins.filter(skin => !skin.props.length).map(skin => ({ operator: op, skin }))).filter(item => !search || `${item.operator.name}${item.skin.name}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => b.skin.wishCount - a.skin.wishCount), [data, search])
   return (
     <div className="page-pad wishes-page">
       <section className="page-heading split-heading">

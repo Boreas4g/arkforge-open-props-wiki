@@ -140,12 +140,18 @@ function bootstrapData(visitorKey = '') {
       completion: opSkins.length ? Math.round(openSkins / opSkins.length * 100) : 0, wishCount,
     }
   }).sort((a, b) => b.projectCount - a.projectCount || b.completion - a.completion || a.name.localeCompare(b.name, 'zh-CN'))
+  const derivativeIds = new Set(['related-protocol', 'related-originium-slug', 'related-dragon-bubble'])
+  const derivativeOrder = ['related-protocol', 'related-originium-slug', 'related-dragon-bubble']
+  const archiveOperators = operatorDtos.filter(operator => !derivativeIds.has(operator.id))
+  const derivatives = derivativeOrder.map(id => operatorDtos.find(operator => operator.id === id)).filter(Boolean)
   return {
-    operators: operatorDtos,
+    operators: archiveOperators,
+    derivatives,
     creators: creators.map(creatorDto),
     wishedSkinIds: wished.map(row => row.skin_id),
     stats: {
-      operators: operators.length, skins: skins.length,
+      operators: archiveOperators.length,
+      skins: archiveOperators.reduce((sum, operator) => sum + operator.totalSkins, 0),
       projects: props.length, creators: creators.length,
       wishes: db.prepare('SELECT COUNT(*) AS count FROM wishes').get().count,
     },
