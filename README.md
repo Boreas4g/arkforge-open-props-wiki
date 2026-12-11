@@ -32,7 +32,7 @@ NODE_ENV=production API_PORT=7102 node server/index.js
 
 ## 当前真实数据
 
-- 451 个干员／相关角色／道具档案条目，518 个原皮、皮肤及标题形态；不再收录精英化Ⅱ内容。
+- 451 个干员／相关角色／道具档案条目，991 个形态：443 个原皮、PRTS 时装回廊全部 536 款皮肤，以及 12 个相关／标题形态；不收录精英化Ⅱ。
 - Boreas天翼 MakerWorld 主页共读取 130 件公开上传作品，其中 110 件明日方舟本作作品已入库；9 件终末地和 10 件其他作品未纳入。
 - 另外四位 MakerWorld 创作者共有 58 件明日方舟作品入库，当前合计 168 件真实作品、5 位创作者。
 - 40 件精确匹配 PRTS 皮肤，其他作品按原皮、音律、夏卉或合作款匹配；4 件无法确认皮肤的作品明确标注“待核对”。
@@ -65,6 +65,7 @@ NODE_ENV=production API_PORT=7102 node server/index.js
 
 ```bash
 npm run data:prts
+npm run data:gallery
 npm run data:boreas:map
 npm run data:boreas:apply
 npm run data:creators:map
