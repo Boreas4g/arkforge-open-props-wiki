@@ -24,7 +24,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/components/CreatorDialog.tsx'],
+    files: ['src/components/CreatorDialog.tsx', 'src/components/Layout.tsx'],
     rules: { 'react-hooks/set-state-in-effect': 'off' },
   },
   {

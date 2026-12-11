@@ -3,6 +3,7 @@ import helmet from 'helmet'
 import rateLimit from 'express-rate-limit'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
+import zlib from 'node:zlib'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { db, publicUser, hashPassword, verifyPassword, hashToken, createAccountWithCreator } from './db.js'
@@ -20,6 +21,41 @@ app.use(helmet({
   contentSecurityPolicy: { directives: { upgradeInsecureRequests: null, imgSrc: ["'self'", 'data:', 'blob:', 'https:'] } },
 }))
 app.use(express.json({ limit: '4mb' }))
+
+// 文本响应 gzip（无额外依赖；图片等二进制不压缩）
+app.use((req, res, next) => {
+  const accept = String(req.headers['accept-encoding'] || '')
+  if (!accept.includes('gzip')) return next()
+  const isApi = req.path.startsWith('/api/')
+  const isTextAsset = /.(js|css|html|json|svg)$/.test(req.path)
+  if (!isApi && !isTextAsset) return next()
+  const chunks = []
+  const originalEnd = res.end.bind(res)
+  res.write = (chunk, encoding) => {
+    if (chunk) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding))
+    return true
+  }
+  res.end = (chunk, encoding) => {
+    if (chunk) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding))
+    const body = Buffer.concat(chunks)
+    const type = String(res.getHeader('Content-Type') || '')
+    if (body.length < 1024 || res.getHeader('Content-Encoding') || !/text|json|javascript|css|svg|xml/i.test(type)) {
+      res.removeHeader('Content-Length')
+      return originalEnd(body)
+    }
+    zlib.gzip(body, { level: 6 }, (error, compressed) => {
+      if (error) {
+        res.removeHeader('Content-Length')
+        return originalEnd(body)
+      }
+      res.setHeader('Content-Encoding', 'gzip')
+      res.setHeader('Vary', 'Accept-Encoding')
+      res.setHeader('Content-Length', compressed.length)
+      originalEnd(compressed)
+    })
+  }
+  next()
+})
 app.use('/api/auth/code', rateLimit({ windowMs: 60_000, limit: 8, standardHeaders: 'draft-8', legacyHeaders: false }))
 
 const asyncRoute = (handler) => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next)
@@ -111,7 +147,7 @@ function audit(userId, action, entity, entityId = '', detail = '') {
 
 function creatorDto(row) {
   return {
-    id: row.id, name: row.name, bio: row.bio, avatar: row.avatar,
+    id: row.id, name: row.name, bio: row.bio, avatar: /^data:/i.test(String(row.avatar || '')) ? `/api/creators/${row.id}/avatar` : row.avatar,
     xhsUrl: row.xhs_url, douyinUrl: row.douyin_url, bilibiliUrl: row.bilibili_url,
     makerworldUrl: row.makerworld_url, wechatQr: row.wechat_qr, wechatId: row.wechat_id, qq: row.qq,
     username: row.username || '', email: row.email || '', phone: row.phone || '', role: row.role || 'creator',
@@ -130,7 +166,7 @@ function bootstrapData(visitorKey = '', userId = null) {
   props.forEach(prop => {
     const dto = {
       id: prop.id, skinId: prop.skin_id, creatorId: prop.creator_id, creatorName: prop.creator_name,
-      creatorAvatar: prop.creator_avatar, title: prop.title, type: prop.type, category: prop.category, url: prop.url,
+      title: prop.title, type: prop.type, category: prop.category, url: prop.url,
       extractionCode: prop.extraction_code, description: prop.description, isDemo: Boolean(prop.is_demo),
       updatedAt: prop.updated_at,
     }
@@ -155,7 +191,7 @@ function bootstrapData(visitorKey = '', userId = null) {
     return {
       id: op.id, name: op.name, nameEn: op.name_en, rarity: op.rarity,
       profession: op.profession, subProfession: op.sub_profession, faction: op.faction,
-      position: op.position, avatar: op.avatar, prtsUrl: op.prts_url, skins: opSkins,
+      position: op.position, avatar: op.avatar, prtsUrl: op.prts_url, releaseDate: op.release_date || '', skins: opSkins,
       projectCount, openSkins, totalSkins: opSkins.length,
       completion: opSkins.length ? Math.round(openSkins / opSkins.length * 100) : 0, wishCount,
     }
@@ -214,7 +250,7 @@ function overview(session) {
 }
 
 app.get('/api/health', (req, res) => res.json({ data: { ok: true, database: 'sqlite', time: new Date().toISOString() } }))
-app.get('/api/bootstrap', (req, res) => res.json({ data: bootstrapData(clean(req.headers['x-visitor-id'], 100), sessionFor(req)?.user.id || null) }))
+app.get('/api/bootstrap', (req, res) => { res.setHeader('Cache-Control', 'private, max-age=30, stale-while-revalidate=60'); res.json({ data: bootstrapData(clean(req.headers['x-visitor-id'], 100), sessionFor(req)?.user.id || null) }) })
 app.get('/api/auth/me', (req, res) => {
   const session = sessionFor(req)
   res.json({ data: session ? publicUser(session.user, session.active_role) : null })
@@ -441,6 +477,26 @@ app.patch('/api/creator/props/:id', requireCreator, (req, res) => updateProp(req
 app.delete('/api/creator/props/:id', requireCreator, (req, res) => deleteProp(req, res, false))
 
 registerCommunityRoutes(app, { db, sessionFor, requireAuth, requireAdmin, requireCreator, fail, clean, audit })
+
+
+app.get('/api/creators/:id/avatar', (req, res) => {
+  const row = db.prepare('SELECT id, avatar FROM creators WHERE id=?').get(Number(req.params.id))
+  if (!row || !row.avatar) return res.status(404).end()
+  if (!/^data:/i.test(row.avatar)) return res.redirect(row.avatar)
+  const match = String(row.avatar).match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i)
+  if (!match) return res.status(415).end()
+  const buffer = Buffer.from(match[2], 'base64')
+  res.setHeader('Content-Type', match[1])
+  res.setHeader('Cache-Control', 'public, max-age=604800, immutable')
+  res.end(buffer)
+})
+
+const staticCache = (req, res, next) => {
+  if (req.path.startsWith('/assets/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+  else if (/^\/(operators|skins|creators|oshi)\//.test(req.path)) res.setHeader('Cache-Control', 'public, max-age=604800')
+  next()
+}
+app.use(staticCache)
 
 const dist = path.join(here, '..', 'dist')
 if (fs.existsSync(dist)) {

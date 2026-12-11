@@ -49,6 +49,12 @@ curl -sSI http://127.0.0.1/ | head -1
 
 任何对数据库的变更都必须遵循“先备份、再变更、可回滚”，迁移脚本与代码同版本提交。
 
+## 后端数据迁移
+
+- 干员实装日期：`server/data/operator-release-dates.json`（PRTS wikitext 抓取）+ `scripts/apply-release-dates.mjs`（新增 `operators.release_date` 列并回填）。
+- 创作者头像：大型 base64 头像改为 256px 缩略图 `/creators/creator-2.jpg`，并更新 `creators.avatar`。
+- API 变化均为向后兼容；bootstrap 新增 `releaseDate` 字段、移除未使用的 `props[].creatorAvatar`。
+
 ## 发布记录
 
 | 版本 | 时间 | Commit | 内容 |
@@ -56,3 +62,4 @@ curl -sSI http://127.0.0.1/ | head -1
 | v0.2.1 | 2026-12-12 02:14 UTC+8 | ae1bd27 | 前端 v2.1 蓝色主题、档案卡、常驻工具箱、工单中心、性能与可访问性修正 |
 | v0.2.2 | 2026-12-12 02:16 UTC+8 | 81d14f2 | 移动端顶栏紧凑化 |
 | v0.2.3 | 2026-12-12 02:24 UTC+8 | v0.2.3 tag | 工具箱 inert、页脚对比度修正 |
+| v0.3.0 | 2026-12-12 | v0.3.0 tag | 后端 gzip / bootstrap 瘦身 / 实装日期；前端顶栏搜索、组合筛选、许愿皮肤缩略图、动态背景、工作台快捷入口 |

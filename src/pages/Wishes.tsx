@@ -25,13 +25,13 @@ export default function Wishes() {
         <div className="wish-table-head"><span>排名 / 干员</span><span>待开源形态</span><span>许愿人数</span><span>操作</span></div>
         {wishes.slice(0, 100).map(({ operator, skin }, index) => (
           <div className="wish-row" key={skin.id}>
-            <button className="wish-operator" onClick={() => openOperator(operator.id)}><span className="wish-rank">{String(index + 1).padStart(2, '0')}</span><img src={operator.avatar} alt="" /><span><strong>{operator.name}</strong><small>{operator.profession} · {'★'.repeat(operator.rarity)}</small></span></button>
+            <button className="wish-operator" onClick={() => openOperator(operator.id)}><span className="wish-rank">{String(index + 1).padStart(2, '0')}</span><span className="wish-skin-thumb" role="img" aria-label={`${operator.name} · ${skin.name}`} style={{ backgroundImage: `url("${skin.image || operator.avatar}")` }} /><span><strong>{operator.name}</strong><small>{operator.profession} · {'★'.repeat(operator.rarity)}</small></span></button>
             <button className="wish-skin" onClick={() => openOperator(operator.id)}>{skin.name}<ArrowUpRight size={14} /></button>
             <div className="wish-number"><strong>{skin.wishCount}</strong><span>人想要</span><div><i style={{ width: `${Math.min(100, skin.wishCount)}%` }} /></div></div>
             <button className={`button wish-small ${wishedSkinIds.has(skin.id) ? 'wished' : ''}`} onClick={() => { void toggleWish(skin.id).catch(() => undefined) }}><Heart size={15} fill={wishedSkinIds.has(skin.id) ? 'currentColor' : 'none'} />{wishedSkinIds.has(skin.id) ? '已许愿' : '许愿'}</button>
           </div>
         ))}
-      </div> : <div className="page-empty"><HeartHandshake size={38} strokeWidth={1.2} /><h2>{search ? '没有找到匹配的许愿形态' : scope === 'mine' ? '你还没有待开源的许愿' : '当前没有待开源形态'}</h2><p>{scope === 'mine' && !search ? '去图鉴找到喜欢的形态，点击“为这个形态许愿”。开源后会在站内信通知你。' : '换一个关键词，或查看其他许愿。'}</p>{scope === 'mine' && !search ? <Link to="/" className="button primary">去干员图鉴许愿<ArrowUpRight size={16} /></Link> : <button className="button secondary" onClick={() => { setSearch(''); setScope('all') }}>查看全部许愿</button>}</div>}
+      </div> : <div className="page-empty"><HeartHandshake size={38} strokeWidth={1.2} /><h2>{search ? '没有找到匹配的许愿形态' : scope === 'mine' ? '你还没有待开源的许愿' : '当前没有待开源形态'}</h2><p>{scope === 'mine' && !search ? '去图鉴找到喜欢的形态，点击“为这个形态许愿”。开源后会在工单中心通知你。' : '换一个关键词，或查看其他许愿。'}</p>{scope === 'mine' && !search ? <Link to="/" className="button primary">去干员图鉴许愿<ArrowUpRight size={16} /></Link> : <button className="button secondary" onClick={() => { setSearch(''); setScope('all') }}>查看全部许愿</button>}</div>}
       {wishes.length > 100 && <p className="list-footnote">当前显示前 100 条，可搜索精确查找。</p>}
     </div>
   )

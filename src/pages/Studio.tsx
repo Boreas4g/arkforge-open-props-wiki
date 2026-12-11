@@ -91,6 +91,14 @@ export default function Studio() {
         <nav className="studio-tabs" aria-label="工作台栏目">{tabs.map(({ id, label, icon: Icon }) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}><Icon size={17} />{label}</button>)}</nav>
         <div className="studio-content">
           {tab === 'overview' && <>
+            <div className="studio-quick">
+              <button onClick={() => { setEditingProp(null); setEditorOpen(true) }}><Plus size={18} /><b>发布新道具</b><span>新增一条开源图纸链接</span></button>
+              <button onClick={() => setTab('props')}><Box size={18} /><b>道具管理</b><span>{adminMode ? '管理全部道具与来源' : '编辑我的图纸与说明'}</span></button>
+              {adminMode
+                ? <button onClick={() => setTab('photos')}><Images size={18} /><b>返图审核</b><span>处理待审核的实物返图</span></button>
+                : <button onClick={() => currentCreator && editCreator(currentCreator)}><UserRound size={18} /><b>编辑主页</b><span>维护头像、简介与联系方式</span></button>}
+              <button onClick={() => setTab('tickets')}><MessageSquareText size={18} /><b>项目工单</b><span>查看并回复用户反馈</span></button>
+            </div>
             <div className="studio-metrics">
               <div><span>{adminMode ? '全部开源项目' : '我的开源项目'}</span><strong>{props.length}</strong><small>已发布链接</small></div>
               <div><span>{adminMode ? '入驻创作者' : '关联干员'}</span><strong>{adminMode ? data?.stats.creators || 0 : new Set(props.map(prop => prop.operatorName)).size}</strong><small>{adminMode ? '拥有独立创作者档案' : '已覆盖干员'}</small></div>

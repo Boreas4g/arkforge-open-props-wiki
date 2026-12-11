@@ -38,6 +38,7 @@ export interface Operator {
   position: string
   avatar: string
   prtsUrl: string
+  releaseDate?: string
   skins: Skin[]
   projectCount: number
   openSkins: number
