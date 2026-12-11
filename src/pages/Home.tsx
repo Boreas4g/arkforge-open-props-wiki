@@ -58,7 +58,7 @@ export default function Home() {
       <section className="archive-intro">
         <div>
           <div className="section-code"><span>OPERATOR ARCHIVE</span> / 001—{data?.stats.operators || '---'}</div>
-          <h1>开源，从一份图纸开始<span>。</span></h1>
+          <h1>把每一件道具图纸，开源成通往塔的砖<span>。</span></h1>
           <p>为每一位博士连接干员形态与 Cosplay 道具图纸。<br />找到它、下载它，也让下一位创作者站在你的肩膀上。</p>
         </div>
         <div className="archive-stats">

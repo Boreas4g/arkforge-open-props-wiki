@@ -12,7 +12,7 @@ export default function CreatorDialog() {
     if (!creator) return
     if (creator.wechatQr) { setQr(creator.wechatQr); return }
     if (!creator.wechatId) { setQr(''); return }
-    QRCode.toDataURL(`ARKFORGE WECHAT: ${creator.wechatId}`, { width: 240, margin: 1, color: { dark: '#1a1a1a', light: '#f2f0e8' } }).then(setQr).catch(() => setQr(''))
+    QRCode.toDataURL(`BABELHUB WECHAT: ${creator.wechatId}`, { width: 240, margin: 1, color: { dark: '#1a1a1a', light: '#f2f0e8' } }).then(setQr).catch(() => setQr(''))
   }, [creator])
   const projects = useMemo(() => {
     if (!creator || !data) return []

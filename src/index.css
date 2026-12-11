@@ -46,7 +46,7 @@ img { display: block; max-width: 100%; }
 .brand-mark { width: 37px; height: 37px; fill: none; stroke: var(--signal); stroke-width: 1.7; flex: 0 0 auto; }
 .brand-type { display: flex; flex-direction: column; line-height: 1; }
 .brand-type strong { font-family: var(--font-display); font-size: 21px; letter-spacing: .06em; font-weight: 900; }
-.brand-type small { margin-top: 7px; color: var(--paper-1); font-size: 10px; letter-spacing: .26em; }
+.brand-type small { max-width: 162px; margin-top: 7px; color: var(--paper-1); font-size: 8px; line-height: 1.45; letter-spacing: .06em; }
 .sidebar-caption { margin: 28px 0 36px; color: var(--paper-1); font-family: var(--font-mono); font-size: 9px; line-height: 1.8; letter-spacing: .12em; }
 .side-nav { display: flex; flex-direction: column; gap: 6px; }
 .side-nav a { position: relative; display: flex; align-items: center; gap: 13px; min-height: 58px; padding: 10px 13px; color: var(--paper-1); border: 1px solid transparent; transition: color 180ms ease, background 180ms ease, border-color 180ms ease; }
@@ -84,7 +84,8 @@ img { display: block; max-width: 100%; }
 .section-code { color: var(--paper-1); font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
 .section-code span { color: var(--signal); }
 .archive-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding: 12px 0 32px; }
-.archive-intro h1, .page-heading h1, .studio-heading h1 { margin: 10px 0 10px; font-family: var(--font-display); font-size: clamp(32px, 3.4vw, 52px); font-weight: 850; line-height: 1.14; letter-spacing: -.035em; }
+.archive-intro > div:first-child { min-width: 0; }
+.archive-intro h1, .page-heading h1, .studio-heading h1 { max-width: 800px; margin: 10px 0 10px; font-family: var(--font-display); font-size: clamp(30px, 3vw, 46px); font-weight: 850; line-height: 1.2; letter-spacing: -.035em; }
 .archive-intro h1 span, .page-heading h1 span { color: var(--signal); }
 .archive-intro p, .page-heading p, .studio-heading p { margin: 0; max-width: 68ch; color: var(--paper-1); font-size: 13px; line-height: 1.8; }
 .archive-stats { display: flex; flex: 0 0 auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }

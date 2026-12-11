@@ -1,4 +1,7 @@
-# ARKforge 开源道具档案
+# BabelHub 巴别枢纽
+
+**Arknights Cos Props Open SourceHub**
+把每一件道具图纸，开源成通往塔的砖。
 
 明日方舟 Cosplay 道具开源 Wiki 全栈原型。React + TypeScript + Vite 前端，Express + SQLite 后端，数据持久化保存在 `server/data/arkforge.db`。
 

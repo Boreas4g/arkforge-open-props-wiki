@@ -48,7 +48,7 @@ export default function Layout() {
       <div className="main-column">
         <header className="topbar">
           <div className="mobile-logo"><Logo compact /></div>
-          <div className="system-status"><i /> ARKFORGE SYSTEM <span>/</span> 数据已同步</div>
+          <div className="system-status"><i /> BABELHUB SYSTEM <span>/</span> 数据已同步</div>
           <div className="top-actions">
             <a href="https://prts.wiki/w/%E5%B9%B2%E5%91%98%E4%B8%80%E8%A7%88" target="_blank" rel="noreferrer">PRTS 数据源 <ExternalLink size={13} /></a>
             {user ? (
@@ -61,7 +61,7 @@ export default function Layout() {
         </header>
         <main><Outlet /></main>
         <footer className="site-footer">
-          <span>ARKFORGE © 2026 · 社区开源道具索引原型</span>
+          <span>BABELHUB © 2026 · 巴别枢纽</span>
           <span>干员资料与图像来源 <a href="https://prts.wiki/" target="_blank" rel="noreferrer">PRTS.wiki</a> · 作品链接与许可证以 MakerWorld 原始页面为准</span>
         </footer>
       </div>

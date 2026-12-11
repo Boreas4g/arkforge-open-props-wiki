@@ -81,7 +81,7 @@ export default function AuthDialog() {
         {(mode === 'register' || method === 'code') && <label>验证码<div className="code-row"><input inputMode="numeric" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} placeholder="6 位验证码" required /><button type="button" className="button secondary" onClick={sendCode} disabled={seconds > 0}>{seconds ? `${seconds}s` : '获取验证码'}</button></div></label>}
         {devCode && <div className="dev-code">本地开发验证码 <strong>{devCode}</strong><span>真实短信／邮件服务商尚未配置</span></div>}
         {error && <div className="form-error" role="alert">{error}</div>}
-        <button className="button primary wide" disabled={pending}>{pending ? '正在验证…' : mode === 'login' ? '进入 ARKforge' : '注册并登录'}<ArrowRight size={17} /></button>
+        <button className="button primary wide" disabled={pending}>{pending ? '正在验证…' : mode === 'login' ? '进入 BabelHub' : '注册并登录'}<ArrowRight size={17} /></button>
       </form>
       {import.meta.env.DEV && <>
         <div className="demo-divider"><span>或使用演示身份</span></div>
