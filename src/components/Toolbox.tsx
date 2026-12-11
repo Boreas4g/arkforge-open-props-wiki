@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ClipboardList, Info, Plus, Ruler, Trash2, X } from 'lucide-react'
 import { bomTotal, computeScale, type BomRow, type ScaleInput } from '@/lib/tools'
 
@@ -29,6 +29,14 @@ export default function Toolbox({ open, onClose }: { open: boolean; onClose: () 
   const [tab, setTab] = useState<'scale' | 'bom'>('scale')
   const [scale, setScale] = useState<ScaleInput>(readScale)
   const [bom, setBom] = useState<BomRow[]>(readBom)
+  const dockRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const node = dockRef.current
+    if (!node) return
+    if (open) node.removeAttribute('inert')
+    else node.setAttribute('inert', '')
+  }, [open])
 
   useEffect(() => { try { localStorage.setItem('babelhub.scale', JSON.stringify(scale)) } catch { /* ignore */ } }, [scale])
   useEffect(() => { try { localStorage.setItem('babelhub.bom', JSON.stringify(bom)) } catch { /* ignore */ } }, [bom])
@@ -44,7 +52,7 @@ export default function Toolbox({ open, onClose }: { open: boolean; onClose: () 
   const setField = (key: keyof ScaleInput, value: string) => setScale(current => ({ ...current, [key]: Number(value) || 0 }))
 
   return (
-    <aside className={`toolbox-dock ${open ? 'open' : ''}`} aria-label="工坊工具箱" aria-hidden={!open}>
+    <aside ref={dockRef} className={`toolbox-dock ${open ? 'open' : ''}`} aria-label="工坊工具箱" aria-hidden={!open}>
       <div className="toolbox-head">
         <div><h3>工坊工具箱</h3><p>GLOBAL TOOLBOX · T 键开关</p></div>
         <button className="toolbox-close" onClick={onClose} aria-label="收起工具箱"><X size={17} /></button>
